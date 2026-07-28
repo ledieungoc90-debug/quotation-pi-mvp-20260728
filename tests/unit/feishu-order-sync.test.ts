@@ -92,4 +92,80 @@ describe("syncDocumentToFeishu", () => {
       订单状态: "待确认",
     });
   });
+
+  it("creates linked product-detail records for every standalone PI line", async () => {
+    const createRecord = vi
+      .fn()
+      .mockResolvedValueOnce({ record_id: "rec-order" })
+      .mockResolvedValueOnce({ record_id: "rec-line-1" })
+      .mockResolvedValueOnce({ record_id: "rec-line-2" });
+
+    const result = await syncDocumentToFeishu(
+      {
+        number: "PI-20260728-0002",
+        date: "2026-07-28",
+        currency: "USD",
+        buyer: { company: "Acme", address: "Madrid" },
+        tradeTerm: "EXW",
+        paymentTerm: "T/T",
+        totals: { totalMinor: 3500 },
+        lines: [
+          {
+            productCode: "C01",
+            description: "Blue car towel",
+            quantity: 10,
+            unit: "PCS",
+            unitPriceMinor: 250,
+            sourceRecordId: "rec-catalog-c01",
+          },
+          {
+            productCode: "CUSTOM-1",
+            description: "Custom towel",
+            quantity: 5,
+            unit: "SET",
+            unitPriceMinor: 200,
+          },
+        ],
+      },
+      {
+        tableId: "tbl-procurement",
+        orderTableId: "tbl-orders",
+        orderLineTableId: "tbl-lines",
+        updateRecord: vi.fn(),
+        createRecord,
+        state: "exported",
+        version: 1,
+        now: 1785250000000,
+      },
+    );
+
+    expect(result).toEqual({
+      synced: true,
+      recordId: "rec-order",
+      lineRecordIds: ["rec-line-1", "rec-line-2"],
+    });
+    expect(createRecord).toHaveBeenNthCalledWith(2, "tbl-lines", {
+      明细编号: "PI-20260728-0002-01",
+      关联订单: [{ id: "rec-order" }],
+      选择目录SKU: [{ id: "rec-catalog-c01" }],
+      SKU编号: "C01",
+      产品描述: "Blue car towel",
+      销售数量: 10,
+      单位: "pcs",
+      销售单价: 2.5,
+      销售金额: 25,
+      明细状态: "待确认",
+    });
+    expect(createRecord).toHaveBeenNthCalledWith(3, "tbl-lines", {
+      明细编号: "PI-20260728-0002-02",
+      关联订单: [{ id: "rec-order" }],
+      SKU编号: "CUSTOM-1",
+      产品描述: "Custom towel",
+      销售数量: 5,
+      单位: "set",
+      销售单价: 2,
+      销售金额: 10,
+      明细状态: "待确认",
+    });
+  });
 });

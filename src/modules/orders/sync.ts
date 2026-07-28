@@ -13,12 +13,21 @@ type LinkedDocument = {
   tradeTerm?: string;
   paymentTerm?: string;
   totals?: { totalMinor: number };
+  lines?: Array<{
+    productCode: string;
+    description: string;
+    quantity: number;
+    unit: string;
+    unitPriceMinor: number;
+    sourceRecordId?: string;
+  }>;
   feishu?: { procurementRecordId: string };
 };
 
 type SyncOptions = {
   tableId: string;
   orderTableId?: string;
+  orderLineTableId?: string;
   updateRecord(
     tableId: string,
     recordId: string,
@@ -37,6 +46,11 @@ function compactFields(fields: Record<string, unknown>) {
   return Object.fromEntries(
     Object.entries(fields).filter(([, value]) => value !== "" && value != null),
   );
+}
+
+function normalizeUnit(unit: string) {
+  const value = unit.trim().toLowerCase();
+  return ["pcs", "set", "kg", "carton"].includes(value) ? value : undefined;
 }
 
 export async function syncDocumentToFeishu(
@@ -86,7 +100,34 @@ export async function syncDocumentToFeishu(
       订单状态: "待确认",
     }),
   );
-  return { synced: true as const, recordId: created.record_id };
+  const lineRecordIds: string[] = [];
+  if (options.orderLineTableId) {
+    for (const [index, line] of (snapshot.lines ?? []).entries()) {
+      const lineRecord = await options.createRecord(
+        options.orderLineTableId,
+        compactFields({
+          明细编号: `${snapshot.number}-${String(index + 1).padStart(2, "0")}`,
+          关联订单: [{ id: created.record_id }],
+          选择目录SKU: line.sourceRecordId
+            ? [{ id: line.sourceRecordId }]
+            : undefined,
+          SKU编号: line.productCode,
+          产品描述: line.description,
+          销售数量: line.quantity,
+          单位: normalizeUnit(line.unit),
+          销售单价: line.unitPriceMinor / 100,
+          销售金额: (line.quantity * line.unitPriceMinor) / 100,
+          明细状态: "待确认",
+        }),
+      );
+      lineRecordIds.push(lineRecord.record_id);
+    }
+  }
+  return {
+    synced: true as const,
+    recordId: created.record_id,
+    ...(lineRecordIds.length ? { lineRecordIds } : {}),
+  };
 }
 
 export async function syncConfiguredDocumentToFeishu(
@@ -102,6 +143,7 @@ export async function syncConfiguredDocumentToFeishu(
   return syncDocumentToFeishu(snapshot, {
     tableId: config.FEISHU_PROCUREMENT_TABLE_ID,
     orderTableId: config.FEISHU_ORDER_TABLE_ID,
+    orderLineTableId: config.FEISHU_ORDER_LINE_TABLE_ID,
     updateRecord: client.updateRecord,
     createRecord: client.createRecord,
     state,
