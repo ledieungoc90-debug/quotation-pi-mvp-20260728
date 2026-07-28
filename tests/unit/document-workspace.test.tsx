@@ -146,5 +146,9 @@ it("edits a catalog color and uses a two-row product-name control", () => {
 
   expect(screen.getByLabelText("颜色")).toHaveProperty("value", "Blue");
   expect(screen.getByLabelText("产品名称").tagName).toBe("TEXTAREA");
-  expect(screen.getByRole("option", { name: "Gray" })).toBeTruthy();
+  expect(
+    document.querySelector(
+      'datalist#product-colors-0 option[value="Gray"]',
+    ),
+  ).toBeTruthy();
 });
