@@ -8,8 +8,13 @@ import {
   saveLocalDraft,
 } from "@/modules/documents/local-draft";
 
-const { saveDraftMock } = vi.hoisted(() => ({ saveDraftMock: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const { saveDraftMock, routerPushMock } = vi.hoisted(() => ({
+  saveDraftMock: vi.fn(),
+  routerPushMock: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: routerPushMock }),
+}));
 vi.mock("@/app/documents/actions", () => ({
   saveDraftAction: saveDraftMock,
 }));
@@ -36,6 +41,14 @@ describe("DocumentEditor local drafts", () => {
     localStorage.clear();
     saveDraftMock.mockReset();
     saveDraftMock.mockResolvedValue({ ok: true, id: "saved-1" });
+    routerPushMock.mockReset();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ version: 1, feishuSynced: true }),
+      }),
+    );
   });
   afterEach(cleanup);
 
@@ -180,5 +193,39 @@ describe("DocumentEditor local drafts", () => {
     await waitFor(() => expect(saveDraftMock).toHaveBeenCalledTimes(1));
     expect(localStorage.getItem(localDraftKey())).not.toBeNull();
     expect(await screen.findByText("数据库暂时不可用")).toBeTruthy();
+  });
+
+  it("saves and exports when the user generates a formal PI", async () => {
+    render(
+      <DocumentEditor
+        products={[]}
+        settings={{}}
+        companyBundles={companyBundles}
+        customers={[]}
+        initial={{
+          type: "PI",
+          buyer: { company: "Acme", address: "Madrid" },
+          lines: [
+            {
+              productCode: "C01",
+              description: "Car towel",
+              quantity: 1,
+              unit: "PCS",
+              unitPriceMinor: 100,
+            },
+          ],
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "生成正式 PI" }));
+
+    await waitFor(() => expect(saveDraftMock).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith("/documents/saved-1/export", {
+        method: "POST",
+      }),
+    );
+    expect(routerPushMock).toHaveBeenCalledWith("/documents/saved-1");
   });
 });

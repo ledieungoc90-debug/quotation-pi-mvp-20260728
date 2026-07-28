@@ -17,6 +17,14 @@ it("accepts a complete PI and conditionally requires bank details", () => {
   expect(validateForExport({ ...base, showBank: true }).map((x) => x.field)).toContain("bank");
 });
 
+it("allows an early-stage PI when seller address and phone are incomplete", () => {
+  const snapshot: DocumentSnapshot = {
+    ...base,
+    seller: { company: "Seller Ltd", address: "", phone: "" },
+  };
+  expect(validateForExport(snapshot)).toEqual([]);
+});
+
 it("accepts product images in PI snapshots", () => {
   const snapshot = { ...base, lines: [{ ...base.lines[0], productImageKey: "x.png" }] };
   expect(validateForExport(snapshot)).toEqual([]);

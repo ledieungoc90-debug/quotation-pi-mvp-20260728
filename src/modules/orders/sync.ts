@@ -2,38 +2,91 @@ import { createFeishuClient, parseFeishuEnv } from "@/lib/feishu";
 
 type LinkedDocument = {
   number: string;
+  date?: string;
+  currency?: string;
+  buyer?: {
+    company: string;
+    address: string;
+    contact?: string;
+    country?: string;
+  };
+  tradeTerm?: string;
+  paymentTerm?: string;
+  totals?: { totalMinor: number };
   feishu?: { procurementRecordId: string };
 };
 
 type SyncOptions = {
   tableId: string;
+  orderTableId?: string;
   updateRecord(
     tableId: string,
     recordId: string,
     fields: Record<string, unknown>,
   ): Promise<void>;
+  createRecord?(
+    tableId: string,
+    fields: Record<string, unknown>,
+  ): Promise<{ record_id: string }>;
   state: "draft" | "exported";
   version?: number;
   now: number;
 };
+
+function compactFields(fields: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== "" && value != null),
+  );
+}
 
 export async function syncDocumentToFeishu(
   snapshot: LinkedDocument,
   options: SyncOptions,
 ) {
   const recordId = snapshot.feishu?.procurementRecordId;
-  if (!recordId) return { synced: false as const };
+  if (recordId) {
+    const exported = options.state === "exported";
+    await options.updateRecord(options.tableId, recordId, {
+      PI编号: snapshot.number,
+      ...(exported ? { 当前阶段: "采购确认" } : {}),
+      下一步动作: exported
+        ? `AI助手已生成 PI 第 ${options.version ?? 1} 版，请采购核对并继续询价/打样。`
+        : "AI助手已创建 PI 草稿，待销售完善客户与商务条款。",
+      最后更新时间: options.now,
+    });
+    return { synced: true as const };
+  }
 
-  const exported = options.state === "exported";
-  await options.updateRecord(options.tableId, recordId, {
-    PI编号: snapshot.number,
-    ...(exported ? { 当前阶段: "采购确认" } : {}),
-    下一步动作: exported
-      ? `AI助手已生成 PI 第 ${options.version ?? 1} 版，请采购核对并继续询价/打样。`
-      : "AI助手已创建 PI 草稿，待销售完善客户与商务条款。",
-    最后更新时间: options.now,
-  });
-  return { synced: true as const };
+  if (
+    options.state !== "exported" ||
+    !options.orderTableId ||
+    !options.createRecord
+  ) {
+    return { synced: false as const };
+  }
+
+  const created = await options.createRecord(
+    options.orderTableId,
+    compactFields({
+      PI编号: snapshot.number,
+      客户名称: snapshot.buyer?.company,
+      客户联系人: snapshot.buyer?.contact,
+      收货地址: snapshot.buyer?.address,
+      "国家/地区": snapshot.buyer?.country,
+      贸易条款: snapshot.tradeTerm,
+      付款条款: snapshot.paymentTerm,
+      PI填报总额:
+        snapshot.totals?.totalMinor == null
+          ? undefined
+          : snapshot.totals.totalMinor / 100,
+      币种: snapshot.currency,
+      下单日期: snapshot.date
+        ? Date.parse(`${snapshot.date}T00:00:00Z`)
+        : undefined,
+      订单状态: "待确认",
+    }),
+  );
+  return { synced: true as const, recordId: created.record_id };
 }
 
 export async function syncConfiguredDocumentToFeishu(
@@ -41,14 +94,16 @@ export async function syncConfiguredDocumentToFeishu(
   state: "draft" | "exported",
   version?: number,
 ) {
-  if (!snapshot.feishu?.procurementRecordId) {
+  if (!snapshot.feishu?.procurementRecordId && state !== "exported") {
     return { synced: false as const };
   }
   const config = parseFeishuEnv(process.env);
   const client = createFeishuClient(config);
   return syncDocumentToFeishu(snapshot, {
     tableId: config.FEISHU_PROCUREMENT_TABLE_ID,
+    orderTableId: config.FEISHU_ORDER_TABLE_ID,
     updateRecord: client.updateRecord,
+    createRecord: client.createRecord,
     state,
     version,
     now: Date.now(),

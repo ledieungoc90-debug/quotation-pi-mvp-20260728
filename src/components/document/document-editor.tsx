@@ -346,10 +346,6 @@ export function DocumentEditor({
     }, 250);
     return () => window.clearTimeout(timer);
   }, [draftKey, serializedPayload, storageReady]);
-  const companyComplete = Boolean(
-    seller.company.trim() && seller.address.trim() && seller.phone.trim(),
-  );
-
   return (
     <form
       className="editor workspace-grid"
@@ -357,14 +353,37 @@ export function DocumentEditor({
       onSubmit={async (event) => {
         event.preventDefault();
         if (saving) return;
+        const submitter = (event.nativeEvent as SubmitEvent)
+          .submitter as HTMLButtonElement | null;
+        const intent = submitter?.value === "generate" ? "generate" : "draft";
         setSaving(true);
         setSaveError("");
         const result = await saveDraftAction(new FormData(event.currentTarget));
-        setSaving(false);
         if (!result.ok) {
+          setSaving(false);
           setSaveError(result.error);
           return;
         }
+        if (intent === "generate") {
+          const response = await fetch(`/documents/${result.id}/export`, {
+            method: "POST",
+          });
+          const exportResult = (await response.json()) as {
+            error?: string;
+            issues?: Array<{ message: string }>;
+          };
+          if (!response.ok) {
+            setSaving(false);
+            setSaveError(
+              [
+                exportResult.error ?? "PI 生成失败",
+                ...(exportResult.issues ?? []).map((issue) => issue.message),
+              ].join("；"),
+            );
+            return;
+          }
+        }
+        setSaving(false);
         setStorageReady(false);
         clearLocalDraft(window.localStorage, draftKey);
         setDirty(false);
@@ -379,7 +398,6 @@ export function DocumentEditor({
         <WorkspaceToolbar
           type={type}
           dirty={dirty}
-          companyComplete={companyComplete}
           saving={saving}
           onTypeChange={setType}
         />

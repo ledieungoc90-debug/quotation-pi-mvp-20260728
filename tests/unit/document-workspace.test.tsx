@@ -45,12 +45,13 @@ it("updates the live preview while customer data changes", () => {
   expect(screen.getByLabelText("预览客户公司")).toHaveProperty("value", "Acme Buyer");
 });
 
-it("allows an incomplete Panvetor draft but disables formal PI generation", () => {
+it("allows formal PI generation during early setup with incomplete company details", () => {
   render(<DocumentEditor products={[]} settings={{}} companyBundles={[panvetor]} customers={[]} initial={{type:"PI"}} />);
   expect(screen.getByText("PI 实时预览")).toBeTruthy();
-  expect(screen.getByText("公司资料待完善")).toBeTruthy();
   expect((screen.getByRole("button",{name:"保存草稿"}) as HTMLButtonElement).disabled).toBe(false);
-  expect((screen.getByRole("button",{name:"生成正式 PI"}) as HTMLButtonElement).disabled).toBe(true);
+  const generate = screen.getByRole("button", { name: "生成正式 PI" }) as HTMLButtonElement;
+  expect(generate.disabled).toBe(false);
+  expect(generate.type).toBe("submit");
 });
 
 it("does not show PI formal-generation state for a quotation",()=>{

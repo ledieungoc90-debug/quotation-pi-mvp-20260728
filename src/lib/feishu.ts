@@ -159,11 +159,39 @@ export function createFeishuClient(
     }
   }
 
+  async function createRecord(
+    tableId: string,
+    fields: Record<string, unknown>,
+  ) {
+    const token = await getTenantAccessToken();
+    const response = await request(
+      `https://open.feishu.cn/open-apis/bitable/v1/apps/${encodeURIComponent(config.FEISHU_BASE_APP_TOKEN)}/tables/${encodeURIComponent(tableId)}/records`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ fields }),
+      },
+    );
+    const payload = (await response.json()) as FeishuResponse & {
+      data?: { record?: FeishuBaseRecord };
+    };
+    if (!response.ok || payload.code !== 0 || !payload.data?.record) {
+      throw new Error(
+        `Feishu API request failed: create Base record (${payload.code})`,
+      );
+    }
+    return payload.data.record;
+  }
+
   return {
     getTenantAccessToken,
     listAllRecords,
     downloadMedia,
     updateRecord,
+    createRecord,
   };
 }
 

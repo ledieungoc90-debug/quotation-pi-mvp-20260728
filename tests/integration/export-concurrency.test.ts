@@ -160,16 +160,16 @@ it("allocates distinct durable versions for concurrent exports", async()=>{
   await expect(readVersionFile(draft.id,2,"pdf")).resolves.toBeInstanceOf(Buffer);
 });
 
-it("rejects formal PI export when the current source company is incomplete", async()=>{
+it("exports an early-stage PI when the current source company is incomplete", async()=>{
   const companyId=saveIncompleteCompanyProfile({internalName:`Panvetor-${crypto.randomUUID()}`,company:"Panvetor"});
   const draft=saveDraft({type:"PI",date:"2026-07-16",currency:"USD",sourceCompanyId:companyId,seller:{company:"Panvetor",address:"",phone:""},buyer:{company:"Buyer",address:"UK"},lines:[{productCode:"P1",description:"Product",quantity:1,unit:"PCS",unitPriceMinor:100}],freightMinor:0,otherFeesMinor:0,discountMinor:0,tradeTerm:"FOB",paymentTerm:"",delivery:"10 days",showBank:false,bank:null});
-  await expect(exportDocument(draft.id)).rejects.toMatchObject({message:"Document is incomplete",issues:expect.arrayContaining([expect.objectContaining({field:"seller"})])});
-  expect(getDocument(draft.id)?.status).toBe("DRAFT");
+  await expect(exportDocument(draft.id)).resolves.toMatchObject({version:1});
+  expect(getDocument(draft.id)?.status).toBe("EXPORTED");
 });
 
-it("rejects a PI with an incomplete seller even without a source company id",async()=>{
+it("exports an early-stage PI with an incomplete unbound seller",async()=>{
   const draft=saveDraft({...basePi(),seller:{company:"Legacy",address:"",phone:""}});
-  await expect(exportDocument(draft.id)).rejects.toMatchObject({issues:expect.arrayContaining([expect.objectContaining({field:"seller"})])});
+  await expect(exportDocument(draft.id)).resolves.toMatchObject({version:1});
 });
 
 it("exports a complete legacy PI without a source company id",async()=>{

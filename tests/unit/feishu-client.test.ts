@@ -173,6 +173,36 @@ describe("FeishuClient", () => {
 });
 
 describe("checkFeishuConnection", () => {
+  it("creates a Base record and returns its record id", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ code: 0, tenant_access_token: "token" }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          code: 0,
+          data: { record: { record_id: "rec-new", fields: {} } },
+        }),
+      });
+    const client = createFeishuClient(parseFeishuEnv(validEnv), {
+      fetch: fetchMock as never,
+    });
+
+    await expect(
+      client.createRecord("tbl-orders", { PI编号: "PI-1" }),
+    ).resolves.toEqual({ record_id: "rec-new", fields: {} });
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      expect.stringContaining("/tables/tbl-orders/records"),
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ fields: { PI编号: "PI-1" } }),
+      }),
+    );
+  });
+
   it("reports missing configuration without making a network request", async () => {
     const fetchMock = vi.fn<typeof fetch>();
 

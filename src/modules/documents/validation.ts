@@ -1,13 +1,12 @@
 import { calculateTotals } from "./calculation";
 import type { DocumentSnapshot, ValidationIssue } from "./types";
 
-export function validatePresetLinkage(snapshot:DocumentSnapshot,bundle:{company:{id:string;company?:string;address?:string;phone?:string};payments:Array<{id:string}>;banks:Array<{id:string}>}):ValidationIssue[]{const issues:ValidationIssue[]=[];if(snapshot.sourceCompanyId&&snapshot.sourceCompanyId!==bundle.company.id)issues.push({field:"seller",message:"公司主体与单据不匹配"});if(snapshot.sourcePaymentId&&!bundle.payments.some(item=>item.id===snapshot.sourcePaymentId))issues.push({field:"payment",message:"所选付款条款不属于当前公司"});if(snapshot.showBank&&snapshot.sourceBankId&&!bundle.banks.some(item=>item.id===snapshot.sourceBankId))issues.push({field:"bank",message:"所选银行账户不属于当前公司"});if(snapshot.type==="PI"&&bundle.company.company!==undefined)issues.push(...validateFormalCompany(snapshot,{company:{company:bundle.company.company,address:bundle.company.address??"",phone:bundle.company.phone??""}}));return issues;}
+export function validatePresetLinkage(snapshot:DocumentSnapshot,bundle:{company:{id:string;company?:string;address?:string;phone?:string};payments:Array<{id:string}>;banks:Array<{id:string}>}):ValidationIssue[]{const issues:ValidationIssue[]=[];if(snapshot.sourceCompanyId&&snapshot.sourceCompanyId!==bundle.company.id)issues.push({field:"seller",message:"公司主体与单据不匹配"});if(snapshot.sourcePaymentId&&!bundle.payments.some(item=>item.id===snapshot.sourcePaymentId))issues.push({field:"payment",message:"所选付款条款不属于当前公司"});if(snapshot.showBank&&snapshot.sourceBankId&&!bundle.banks.some(item=>item.id===snapshot.sourceBankId))issues.push({field:"bank",message:"所选银行账户不属于当前公司"});return issues;}
 
 export function validateFormalCompany(snapshot:DocumentSnapshot,bundle:{company:{company:string;address:string;phone:string}}):ValidationIssue[]{return snapshot.type==="PI"&&(!bundle.company.company.trim()||!bundle.company.address.trim()||!bundle.company.phone.trim())?[{field:"seller",message:"公司资料待完善"}]:[];}
 
 export function validateForExport(snapshot: DocumentSnapshot): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  if(snapshot.type==="PI")issues.push(...validateFormalCompany(snapshot,{company:{company:snapshot.seller.company,address:snapshot.seller.address,phone:snapshot.seller.phone??""}}));
   if (!snapshot.buyer.company.trim()) issues.push({ field: "buyer.company", message: "客户公司名称必填" });
   if (!snapshot.date) issues.push({ field: "date", message: "日期必填" });
   if (!snapshot.currency) issues.push({ field: "currency", message: "币种必填" });
