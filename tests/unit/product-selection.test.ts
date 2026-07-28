@@ -17,6 +17,18 @@ it("does not overwrite an entered price when selected product has no default", (
 it("filters by code or English name case-insensitively", () => {
   expect(filterProducts([product,{...product,id:"p2",code:"B-010",name_en:"Bucket Hat B-010"}],"bucket").map(item=>item.id)).toEqual(["p2"]);
   expect(filterProducts([product],"a-001")).toHaveLength(1);
+  expect(filterProducts([{...product,name_en:"汽车毛巾",searchAliases:["汽车毛巾","Car Towel"]}],"car towel")).toHaveLength(1);
+});
+
+it("uses only the displayed short name in a new PI line", () => {
+  expect(
+    createLineFromProduct({
+      ...product,
+      name_en: "汽车毛巾",
+      description: "40×40 · 500 GSM",
+      searchAliases: ["汽车毛巾", "Car Towel"],
+    }).description,
+  ).toBe("汽车毛巾");
 });
 
 it("parses catalog color candidates and removes duplicates", () => {

@@ -39,6 +39,7 @@ export type FeishuProductOption = {
   reference_price_minor: null;
   reference_currency: "USD";
   colorOptions: string[];
+  searchAliases: string[];
 };
 
 function text(fields: Record<string, unknown>, key: string) {
@@ -128,7 +129,8 @@ export function toProductOption(
   return {
     id: product.id,
     code: product.code,
-    name_en: [product.shortName, product.nameEn].filter(Boolean).join(" / "),
+    name_en: product.shortName || product.nameEn || product.code,
+    searchAliases: [product.shortName, product.nameEn].filter(Boolean),
     description: product.description,
     unit: product.unit,
     image_key: product.imageFileToken

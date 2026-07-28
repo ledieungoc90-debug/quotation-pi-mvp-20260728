@@ -72,11 +72,26 @@ describe("mapFeishuProductRecord", () => {
     expect(option).toMatchObject({
       id: "rec-c01",
       code: "C01-500-40X40",
-      name_en: "单面扭圈汽车吸水毛巾 / Twisted Loop Towel",
+      name_en: "单面扭圈汽车吸水毛巾",
+      searchAliases: ["单面扭圈汽车吸水毛巾", "Twisted Loop Towel"],
       unit: "PCS",
       image_key: "feishu:image-token",
       colorOptions: [],
     });
+  });
+
+  it("falls back to the English name when the catalog short name is empty", () => {
+    const option = toProductOption(
+      mapFeishuProductRecord({
+        record_id: "rec-english-fallback",
+        fields: {
+          "规格SKU ID": "C02-400-40X40",
+          英文名称: "Waffle Drying Towel",
+        },
+      }),
+    );
+
+    expect(option.name_en).toBe("Waffle Drying Towel");
   });
 
   it("exposes parsed catalog colors to the product picker", () => {

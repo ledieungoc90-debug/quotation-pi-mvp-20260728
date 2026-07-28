@@ -13,6 +13,7 @@ export type ProductOption = {
   sourceRecordId?: string;
   sourceName?: string;
   colorOptions?: string[];
+  searchAliases?: string[];
 };
 
 export type EditableLine = {
@@ -35,9 +36,7 @@ export function createLineFromProduct(product: ProductOption): EditableLine {
   return {
     productId: product.id,
     productCode: product.code,
-    description: [product.name_en, product.description]
-      .filter(Boolean)
-      .join(" · "),
+    description: product.name_en,
     quantity: 1,
     unit: product.unit,
     price:
@@ -76,6 +75,9 @@ export function filterProducts(products: ProductOption[], query: string) {
   return products.filter(
     (product) =>
       product.code.toLowerCase().includes(term) ||
-      product.name_en.toLowerCase().includes(term),
+      product.name_en.toLowerCase().includes(term) ||
+      (product.searchAliases ?? []).some((alias) =>
+        alias.toLowerCase().includes(term),
+      ),
   );
 }
