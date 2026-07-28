@@ -93,3 +93,20 @@ export function getDefaultProductSource(
     .get(companyId, tenantId, tenantId) as ProductSourceRow | undefined;
   return row ? mapSource(row) : undefined;
 }
+
+export function getTenantDefaultProductSourceId(tenantId: string) {
+  migrate();
+  const row = sqlite
+    .prepare("SELECT default_product_source_id id FROM tenants WHERE id=?")
+    .get(tenantId) as { id: string | null } | undefined;
+  return row?.id ?? undefined;
+}
+
+export function listCompanyProductSourceDefaults(tenantId: string) {
+  migrate();
+  return sqlite
+    .prepare(
+      "SELECT id,default_product_source_id sourceId FROM company_profiles WHERE tenant_id=?",
+    )
+    .all(tenantId) as Array<{ id: string; sourceId: string | null }>;
+}

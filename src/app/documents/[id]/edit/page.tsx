@@ -1,2 +1,61 @@
-import Link from "next/link";import {notFound}from"next/navigation";import{getDocument}from"@/modules/documents/service";import{listDocumentProducts}from"@/modules/products/connected-service";import{getSettings}from"@/modules/settings/service";import{searchCustomers}from"@/modules/customers/service";import{DocumentEditor}from"@/components/document/document-editor";import{getCompanyPresetBundle,getPreferredCompany,listCompanyProfiles}from"@/modules/settings/company-service";
-export const dynamic="force-dynamic";export default async function Edit({params}:{params:Promise<{id:string}>}){const{id}=await params;const d=getDocument(id);if(!d)notFound();const companies=listCompanyProfiles(false);const{products}=await listDocumentProducts();const sourceId=(d.snapshot as any).sourceCompanyId;if(sourceId&&!companies.some(company=>company.id===sourceId)){const source=getCompanyPresetBundle(sourceId);return <main className="app-page"><header><Link href={`/documents/${id}`}>← 返回单据</Link><h1>编辑 {d.number}</h1></header><DocumentEditor documentId={id} initial={d.snapshot} products={products as any} settings={getSettings() as any} companyBundles={[source,...companies.map(company=>getCompanyPresetBundle(company.id))]} preferredCompanyId={sourceId} customers={searchCustomers("") as any}/></main>}return <main className="app-page"><header><Link href={`/documents/${id}`}>← 返回单据</Link><h1>编辑 {d.number}</h1></header><DocumentEditor documentId={id} initial={d.snapshot} products={products as any} settings={getSettings() as any} companyBundles={companies.map(company=>getCompanyPresetBundle(company.id))} preferredCompanyId={sourceId??getPreferredCompany()?.id} customers={searchCustomers("") as any}/></main>}
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { DocumentEditor } from "@/components/document/document-editor";
+import { searchCustomers } from "@/modules/customers/service";
+import { getDocument } from "@/modules/documents/service";
+import { loadProductSourceContext } from "@/modules/product-sources/context";
+import {
+  getCompanyPresetBundle,
+  getPreferredCompany,
+  listCompanyProfiles,
+} from "@/modules/settings/company-service";
+import { getSettings } from "@/modules/settings/service";
+
+export const dynamic = "force-dynamic";
+
+export default async function Edit({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const document = getDocument(id);
+  if (!document) notFound();
+
+  const companies = listCompanyProfiles(false);
+  const sourceCompanyId = document.snapshot.sourceCompanyId;
+  const bundles = companies.map((company) =>
+    getCompanyPresetBundle(company.id),
+  );
+  if (
+    sourceCompanyId &&
+    !companies.some((company) => company.id === sourceCompanyId)
+  ) {
+    bundles.unshift(getCompanyPresetBundle(sourceCompanyId));
+  }
+  const productContext = await loadProductSourceContext(
+    sourceCompanyId,
+    document.snapshot.productSourceId,
+  );
+
+  return (
+    <main className="app-page">
+      <header>
+        <Link href={`/documents/${id}`}>← 返回单据</Link>
+        <h1>编辑 {document.number}</h1>
+      </header>
+      <DocumentEditor
+        documentId={id}
+        initial={document.snapshot}
+        products={productContext.products as any}
+        productSources={productContext.sources}
+        initialProductSourceId={productContext.selectedSourceId}
+        companyProductSourceDefaults={productContext.companyDefaults}
+        settings={getSettings() as any}
+        companyBundles={bundles}
+        preferredCompanyId={sourceCompanyId ?? getPreferredCompany()?.id}
+        customers={searchCustomers("") as any}
+      />
+    </main>
+  );
+}

@@ -49,6 +49,9 @@ export function DocumentEditor({
   initial,
   documentId,
   customers = [],
+  productSources = [],
+  initialProductSourceId = "",
+  companyProductSourceDefaults = {},
 }: {
   products: Product[];
   settings: Settings;
@@ -57,6 +60,9 @@ export function DocumentEditor({
   initial?: any;
   documentId?: string;
   customers?: any[];
+  productSources?:Array<{id:string;name:string}>;
+  initialProductSourceId?:string;
+  companyProductSourceDefaults?:Record<string,string>;
 }) {
   const router = useRouter();
   const initialCompanyId =
@@ -99,6 +105,8 @@ export function DocumentEditor({
       price: formatMoney(line.unitPriceMinor),
     })) ?? [],
   );
+  const [selectedProductSourceId,setSelectedProductSourceId]=useState(initial?.productSourceId??initialProductSourceId);
+  const [sourceSuggestion,setSourceSuggestion]=useState("");
   const [fees, setFees] = useState({
     freight: formatMoney(initial?.freightMinor ?? 0),
     other: formatMoney(initial?.otherFeesMinor ?? 0),
@@ -278,6 +286,11 @@ export function DocumentEditor({
     );
     setBankId(nextBank?.id ?? "");
     setBank(toBank(nextBank));
+    const suggested=companyProductSourceDefaults[nextId];
+    if(suggested&&suggested!==selectedProductSourceId){
+      if(lines.length===0)setSelectedProductSourceId(suggested);
+      else setSourceSuggestion(`该公司默认使用“${productSources.find(source=>source.id===suggested)?.name??suggested}”，当前单据已有产品，未自动切换。`);
+    }
   };
   const payload = {
     ...(initial?.number ? { number: initial.number } : {}),
@@ -300,6 +313,9 @@ export function DocumentEditor({
       ...(line.productImageKey
         ? { productImageKey: line.productImageKey }
         : {}),
+      ...(line.sourceId?{sourceId:line.sourceId}:{}),
+      ...(line.sourceRecordId?{sourceRecordId:line.sourceRecordId}:{}),
+      ...(line.sourceName?{sourceName:line.sourceName}:{}),
     })),
     freightMinor: parseMoney(fees.freight || "0"),
     otherFeesMinor: parseMoney(fees.other || "0"),
@@ -312,6 +328,7 @@ export function DocumentEditor({
     showBank: type === "PI" && showBank,
     bank: showBank ? bank : null,
     ...(initial?.feishu ? { feishu: initial.feishu } : {}),
+    ...(selectedProductSourceId?{productSourceId:selectedProductSourceId,productSourceName:productSources.find(source=>source.id===selectedProductSourceId)?.name??initial?.productSourceName}:{}),
   };
   const serializedPayload = JSON.stringify(payload);
 
@@ -373,7 +390,8 @@ export function DocumentEditor({
           customers={customers}
           onChange={setBuyer}
         />
-        <ProductSection products={products} lines={lines} onAdd={add} onLineChange={(index,next)=>setLines(lines.map((item,itemIndex)=>itemIndex===index?next:item))} onRemove={(index)=>setLines(lines.filter((_,itemIndex)=>itemIndex!==index))} onMove={move}/>
+        {sourceSuggestion?<p className="warning" role="status">{sourceSuggestion}</p>:null}
+        <ProductSection products={products} lines={lines} onAdd={add} onLineChange={(index,next)=>setLines(lines.map((item,itemIndex)=>itemIndex===index?next:item))} onRemove={(index)=>setLines(lines.filter((_,itemIndex)=>itemIndex!==index))} onMove={move} sources={productSources} selectedSourceId={selectedProductSourceId} onSourceChange={setSelectedProductSourceId}/>
         <TermsSection currency={currency} setCurrency={setCurrency} trade={trade} setTrade={setTrade} fees={fees} setFees={setFees} type={type} bundle={currentBundle} paymentId={paymentId} onPaymentChange={(id:string)=>{const item=currentBundle?.payments.find((candidate)=>candidate.id===id);setPaymentId(id);setPayment(item?.body??"");setPaymentNote(item?.body??"")}} paymentNote={paymentNote} setPaymentNote={setPaymentNote} showBank={showBank} setShowBank={setShowBank} bankId={bankId} onBankChange={(id:string)=>{setBankId(id);setBank(toBank(currentBundle?.banks.find((item)=>item.id===id)))}} bank={bank} setBank={setBank} validUntil={validUntil} setValidUntil={setValidUntil} delivery={delivery} setDelivery={setDelivery} notes={notes} setNotes={setNotes}/>
         <CompanyFields
           bundles={companyBundles}
