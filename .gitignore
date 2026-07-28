@@ -1,0 +1,12 @@
+.next/
+node_modules/
+.env
+.env*.local
+.worktrees/
+data/
+test-results/
+playwright-report/
+tests/.tmp/
+*.tsbuildinfo
+*.traineddata
+.superpowers/

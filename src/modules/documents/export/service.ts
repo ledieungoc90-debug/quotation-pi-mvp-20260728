@@ -1,0 +1,65 @@
+import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
+import { migrate, sqlite } from "@/db/client";
+import { createPrivateStorage } from "@/lib/storage";
+import { getDocument } from "../service";
+import { validateForExport, validatePresetLinkage } from "../validation";
+import { getCompanyPresetBundle } from "@/modules/settings/company-service";
+import { renderExcel } from "./excel";
+import { renderPdf } from "./pdf";
+import { syncConfiguredDocumentToFeishu } from "@/modules/orders/sync";
+
+const storage=createPrivateStorage(resolve(/* turbopackIgnore: true */ process.env.PRIVATE_STORAGE_DIR??"./data/files"));
+type Reservation={id:string;excelKey:string;pdfKey:string};
+
+async function removeReservation(reservation:Reservation,createdBefore?:string){
+  const result=createdBefore
+    ?sqlite.prepare("DELETE FROM document_versions WHERE id=? AND status='PENDING' AND created_at<=?").run(reservation.id,createdBefore)
+    :sqlite.prepare("DELETE FROM document_versions WHERE id=? AND status='PENDING'").run(reservation.id);
+  if(result.changes===1)await Promise.allSettled([storage.delete(reservation.excelKey),storage.delete(reservation.pdfKey)]);
+}
+
+async function cleanupStaleReservations(documentId:string){
+  const cutoff=new Date(Date.now()-60*60*1000).toISOString();
+  const stale=sqlite.prepare("SELECT id,excel_key excelKey,pdf_key pdfKey FROM document_versions WHERE document_id=? AND status='PENDING' AND created_at<?").all(documentId,cutoff) as Reservation[];
+  for(const reservation of stale)await removeReservation(reservation,cutoff);
+}
+
+export async function exportDocument(id:string){
+  migrate();
+  await cleanupStaleReservations(id);
+  const d=getDocument(id);
+  if(!d)throw new Error("Document not found");
+  const issues=validateForExport(d.snapshot);
+  if(d.snapshot.sourceCompanyId){try{issues.push(...validatePresetLinkage(d.snapshot,getCompanyPresetBundle(d.snapshot.sourceCompanyId)))}catch{issues.push({field:"seller",message:"所选公司主体不存在"})}}
+  if(issues.length)throw Object.assign(new Error("Document is incomplete"),{issues});
+
+  const [excel,pdf]=await Promise.all([renderExcel(d.snapshot),renderPdf(d.snapshot)]);
+  const exportId=randomUUID();
+  const now=new Date().toISOString();
+  const reservation=sqlite.transaction(()=>{
+    const row=sqlite.prepare("SELECT COALESCE(MAX(version),0) value FROM document_versions WHERE document_id=?").get(id) as {value:number};
+    const version=row.value+1;
+    const stem=`documents/${id}/v${version}-${exportId}`;
+    const excelKey=`${stem}.xlsx`,pdfKey=`${stem}.pdf`;
+    sqlite.prepare("INSERT INTO document_versions (id,document_id,version,snapshot_json,excel_key,pdf_key,created_at,status) VALUES (?,?,?,?,?,?,?,'PENDING')").run(exportId,id,version,d.snapshot_json,excelKey,pdfKey,now);
+    return{version,excelKey,pdfKey};
+  })();
+
+  try{
+    await storage.put(reservation.excelKey,excel);
+    await storage.put(reservation.pdfKey,pdf);
+    sqlite.transaction(()=>{
+      sqlite.prepare("UPDATE document_versions SET status='READY' WHERE id=? AND status='PENDING'").run(exportId);
+      sqlite.prepare("UPDATE documents SET status='EXPORTED',updated_at=? WHERE id=? AND status=? AND updated_at=? AND snapshot_json=?").run(now,id,d.status,d.updated_at,d.snapshot_json);
+    })();
+    let feishuSynced=false;
+    try{feishuSynced=(await syncConfiguredDocumentToFeishu(d.snapshot,"exported",reservation.version)).synced;}catch{}
+    return {...reservation,feishuSynced};
+  }catch(e){
+    await removeReservation({id:exportId,excelKey:reservation.excelKey,pdfKey:reservation.pdfKey});
+    throw e;
+  }
+}
+export function listVersions(id:string){migrate();return sqlite.prepare("SELECT version,excel_key,pdf_key,created_at FROM document_versions WHERE document_id=? AND status='READY' ORDER BY version DESC").all(id) as Array<{version:number;excel_key:string;pdf_key:string;created_at:string}>;}
+export async function readVersionFile(id:string,version:number,format:"xlsx"|"pdf"){migrate();const row=sqlite.prepare("SELECT excel_key,pdf_key FROM document_versions WHERE document_id=? AND version=? AND status='READY'").get(id,version) as {excel_key:string;pdf_key:string}|undefined;if(!row)throw new Error("Version not found");return storage.read(format==="xlsx"?row.excel_key:row.pdf_key);}

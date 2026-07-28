@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: quotation-pi-app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      INTERNAL_DEPLOYMENT_ACKNOWLEDGED: "true"
+      SQLITE_PATH: /app/data/app.db
+      PRIVATE_STORAGE_DIR: /app/data/files
+      FEISHU_APP_ID: ${FEISHU_APP_ID}
+      FEISHU_APP_SECRET: ${FEISHU_APP_SECRET}
+      FEISHU_BASE_APP_TOKEN: ${FEISHU_BASE_APP_TOKEN}
+      FEISHU_PRODUCT_TABLE_ID: ${FEISHU_PRODUCT_TABLE_ID}
+      FEISHU_ORDER_TABLE_ID: ${FEISHU_ORDER_TABLE_ID}
+      FEISHU_ORDER_LINE_TABLE_ID: ${FEISHU_ORDER_LINE_TABLE_ID}
+      FEISHU_PROCUREMENT_TABLE_ID: ${FEISHU_PROCUREMENT_TABLE_ID}
+    ports:
+      - "127.0.0.1:3010:3000"
+    volumes:
+      - ./data:/app/data
+    networks:
+      - default
+      - public_proxy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+networks:
+  public_proxy:
+    external: true
+    name: panvetor-directus_default

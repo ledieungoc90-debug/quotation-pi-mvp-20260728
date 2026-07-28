@@ -1,0 +1,2 @@
+"use client"; import { useState } from "react"; import { useRouter } from "next/navigation";
+export function ExportButton({id}:{id:string}){const [message,setMessage]=useState("");const router=useRouter();return <div><button onClick={async()=>{setMessage("正在生成…");const r=await fetch(`/documents/${id}/export`,{method:"POST"});const body=await r.json();setMessage(r.ok?`已生成版本 ${body.version}`:`无法导出：${body.error}${body.issues?.map((x:any)=>`；${x.message}`).join("")??""}`);router.refresh();}}>导出 Excel + PDF</button>{message&&<p>{message}</p>}</div>}
