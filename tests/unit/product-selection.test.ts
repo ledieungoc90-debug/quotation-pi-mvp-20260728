@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { applyProductToLine, createLineFromProduct, filterProducts } from "@/components/document/product-picker-model";
+import { parseColorOptions } from "@/modules/products/color-options";
 
 const product = { id:"p1",code:"A-001",name_en:"Baseball Cap A-001",description:"",unit:"PCS",image_key:"products/a-001.jpg",reference_price_minor:null,reference_currency:"USD" };
 
@@ -16,4 +17,22 @@ it("does not overwrite an entered price when selected product has no default", (
 it("filters by code or English name case-insensitively", () => {
   expect(filterProducts([product,{...product,id:"p2",code:"B-010",name_en:"Bucket Hat B-010"}],"bucket").map(item=>item.id)).toEqual(["p2"]);
   expect(filterProducts([product],"a-001")).toHaveLength(1);
+});
+
+it("parses catalog color candidates and removes duplicates", () => {
+  expect(parseColorOptions("灰色、蓝色 / Red\nGreen，蓝色")).toEqual([
+    "灰色",
+    "蓝色",
+    "Red",
+    "Green",
+  ]);
+});
+
+it("selects a single catalog color but leaves multiple colors open", () => {
+  expect(
+    createLineFromProduct({ ...product, colorOptions: ["Blue"] }),
+  ).toMatchObject({ color: "Blue", colorOptions: ["Blue"] });
+  expect(
+    createLineFromProduct({ ...product, colorOptions: ["Blue", "Gray"] }),
+  ).toMatchObject({ color: "", colorOptions: ["Blue", "Gray"] });
 });

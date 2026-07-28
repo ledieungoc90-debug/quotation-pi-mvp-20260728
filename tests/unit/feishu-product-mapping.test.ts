@@ -75,7 +75,23 @@ describe("mapFeishuProductRecord", () => {
       name_en: "单面扭圈汽车吸水毛巾 / Twisted Loop Towel",
       unit: "PCS",
       image_key: "feishu:image-token",
+      colorOptions: [],
     });
+  });
+
+  it("exposes parsed catalog colors to the product picker", () => {
+    const option = toProductOption(
+      mapFeishuProductRecord({
+        record_id: "rec-c01-colors",
+        fields: {
+          产品ID: "C01",
+          "规格SKU ID": "C01-500-40X40",
+          产品简称: "汽车毛巾",
+          颜色: "灰色、蓝色 / Red",
+        },
+      }),
+    );
+    expect(option.colorOptions).toEqual(["灰色", "蓝色", "Red"]);
   });
 
   it("rejects a record without a SKU identifier", () => {

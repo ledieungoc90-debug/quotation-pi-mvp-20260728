@@ -1,4 +1,5 @@
 import type { FeishuBaseRecord } from "@/lib/feishu";
+import { parseColorOptions } from "./color-options";
 
 type Attachment = {
   file_token?: string;
@@ -37,6 +38,7 @@ export type FeishuProductOption = {
   image_key?: string;
   reference_price_minor: null;
   reference_currency: "USD";
+  colorOptions: string[];
 };
 
 function text(fields: Record<string, unknown>, key: string) {
@@ -134,5 +136,6 @@ export function toProductOption(
       : undefined,
     reference_price_minor: null,
     reference_currency: "USD",
+    colorOptions: parseColorOptions(product.color),
   };
 }
