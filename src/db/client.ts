@@ -26,7 +26,7 @@ export function migrate() {
     CREATE TABLE IF NOT EXISTS settings_defaults (id TEXT PRIMARY KEY, currency TEXT NOT NULL, trade_term TEXT NOT NULL, valid_days INTEGER NOT NULL, delivery TEXT, notes TEXT, updated_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS documents (id TEXT PRIMARY KEY, number TEXT NOT NULL UNIQUE, type TEXT NOT NULL, status TEXT NOT NULL, customer_id TEXT, buyer_company TEXT NOT NULL, currency TEXT NOT NULL, total_minor INTEGER NOT NULL, snapshot_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS document_versions (id TEXT PRIMARY KEY, document_id TEXT NOT NULL, version INTEGER NOT NULL, snapshot_json TEXT NOT NULL, excel_key TEXT NOT NULL, pdf_key TEXT NOT NULL, created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'READY', UNIQUE(document_id, version));
-    CREATE TABLE IF NOT EXISTS tenants (id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS tenants (id TEXT PRIMARY KEY, name TEXT NOT NULL, default_product_source_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS product_sources (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, enabled INTEGER NOT NULL, config_json TEXT NOT NULL, secret_ref TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(tenant_id,name));
   `);
   const addColumn=(table:string,column:string,definition:string)=>{const columns=sqlite.prepare(`PRAGMA table_info(${table})`).all() as Array<{name:string}>;if(!columns.some((item)=>item.name===column)){try{sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);}catch(error){if(!(error instanceof Error&&error.message.includes("duplicate column name")))throw error;}}};
@@ -42,6 +42,7 @@ export function migrate() {
   addColumn("documents","tenant_id","TEXT");
   addColumn("documents","product_source_id","TEXT");
   addColumn("documents","product_source_name","TEXT");
+  addColumn("tenants","default_product_source_id","TEXT");
   sqlite.transaction(()=>{
     let profile=sqlite.prepare("SELECT id FROM company_profiles ORDER BY created_at LIMIT 1").get() as {id:string}|undefined;
     const legacy=sqlite.prepare("SELECT * FROM company_settings LIMIT 1").get() as any;
