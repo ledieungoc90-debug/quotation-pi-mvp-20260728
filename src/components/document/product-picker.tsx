@@ -192,7 +192,12 @@ export function ProductPicker({
                   )}
                   <span>
                     <b>{product.code}</b>
-                    <small>{product.name_en}</small>
+                    <small
+                      className="product-result-name"
+                      title={product.name_en}
+                    >
+                      {product.name_en}
+                    </small>
                   </span>
                 </button>
               ))}

@@ -61,6 +61,9 @@ describe("ProductPicker product sources", () => {
     );
     expect(sourceChanged).toHaveBeenCalledWith("source-b");
 
+    expect(await screen.findByText("Car towel")).toHaveClass(
+      "product-result-name",
+    );
     fireEvent.click(await screen.findByRole("button", { name: "C01 Car towel" }));
     expect(selected).toHaveBeenCalledWith(product);
   });

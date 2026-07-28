@@ -107,6 +107,9 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .product-picker-close { flex: 0 0 44px; padding: 0; font-size: 24px; }
 .product-empty { grid-column: 1 / -1; margin: 20px; color: var(--workspace-muted); text-align: center; }
 .product-result { min-height: 64px; background: #f1f5f9; color: var(--workspace-text); }
+.product-result-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
+.preview-product-color { display: block; margin-top: 4px; color: var(--workspace-muted); overflow-wrap: anywhere; }
+.document-sheet td { overflow-wrap: anywhere; }
 .ghost { background: #e8eef5; color: var(--workspace-primary); }
 .danger { background: var(--workspace-danger); }
 .ghost:hover:not(:disabled) { background: #dbe7f3; color: var(--workspace-primary); }
