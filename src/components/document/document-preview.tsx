@@ -99,7 +99,7 @@ export function DocumentPreview(props: { [key: string]: any }) {
                 <td>{index + 1}</td>
                 <td>
                   <InlineInput label={`预览产品代码 ${index + 1}`} value={line.productCode ?? ""} onChange={(value) => onLineChange(index, { ...line, productCode: value })} />
-                  <InlineArea label={`预览产品名称 ${index + 1}`} value={line.description ?? ""} onChange={(value) => onLineChange(index, { ...line, description: value })} />
+                  <InlineArea label={`预览产品简称 ${index + 1}`} value={line.description ?? ""} onChange={(value) => onLineChange(index, { ...line, description: value })} />
                   {line.color ? (
                     <small className="preview-product-color">
                       Color: {line.color}

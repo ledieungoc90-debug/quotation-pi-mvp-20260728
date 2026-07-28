@@ -30,7 +30,7 @@ export function DocumentLineEditor({
   return (
     <div className="line line-edit">
       {line.productImageKey ? (
-        <div>
+        <div className="line-image">
           <Image
             width={64}
             height={52}
@@ -46,10 +46,10 @@ export function DocumentLineEditor({
           </button>
         </div>
       ) : (
-        <span className="image-placeholder">暂无图片</span>
+        <span className="image-placeholder line-image">暂无图片</span>
       )}
 
-      <label>
+      <label className="line-code">
         产品代码
         <input
           aria-label={`产品代码${suffix}`}
@@ -61,9 +61,9 @@ export function DocumentLineEditor({
       </label>
 
       <label className="line-name">
-        产品名称
+        产品简称
         <textarea
-          aria-label={`产品名称${suffix}`}
+          aria-label={`产品简称${suffix}`}
           rows={2}
           value={line.description}
           onChange={(event) =>
@@ -90,7 +90,7 @@ export function DocumentLineEditor({
         </datalist>
       </label>
 
-      <label>
+      <label className="line-quantity">
         数量
         <input
           aria-label={`数量${suffix}`}
@@ -104,7 +104,7 @@ export function DocumentLineEditor({
         />
       </label>
 
-      <label>
+      <label className="line-price">
         单价
         <input
           aria-label={`单价${suffix}`}

@@ -145,7 +145,13 @@ it("edits a catalog color and uses a two-row product-name control", () => {
   );
 
   expect(screen.getByLabelText("颜色")).toHaveProperty("value", "Blue");
-  expect(screen.getByLabelText("产品名称").tagName).toBe("TEXTAREA");
+  const shortName = screen.getByLabelText("产品简称");
+  expect(shortName.tagName).toBe("TEXTAREA");
+  fireEvent.change(shortName, { target: { value: "" } });
+  const payload = document.querySelector<HTMLInputElement>('input[name="payload"]');
+  expect(JSON.parse(payload?.value ?? "{}").lines[0].description).toBe("");
+  expect(shortName.closest(".line-edit")?.querySelector(".line-code")).toBeTruthy();
+  expect(shortName.closest(".line-edit")?.querySelector(".line-quantity")).toBeTruthy();
   expect(screen.getByText("Color: Blue")).toBeTruthy();
   expect(
     document.querySelector(
