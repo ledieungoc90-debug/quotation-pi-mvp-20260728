@@ -113,6 +113,7 @@ describe("syncDocumentToFeishu", () => {
           {
             productCode: "C01",
             description: "Blue car towel",
+            color: "Blue",
             quantity: 10,
             unit: "PCS",
             unitPriceMinor: 250,
@@ -159,6 +160,7 @@ describe("syncDocumentToFeishu", () => {
       SKU编号: "C01",
       产品简称: "Blue car towel",
       产品描述: "Blue car towel",
+      颜色: "Blue",
       销售数量: 10,
       单位: "pcs",
       销售单价: 2.5,

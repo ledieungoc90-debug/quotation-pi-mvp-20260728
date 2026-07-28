@@ -19,7 +19,8 @@ export async function renderExcel(snapshot: DocumentSnapshot) {
   if (snapshot.seller.logoKey) { try { const image = await readConfiguredExportImage(snapshot.seller.logoKey); const id = workbook.addImage({ buffer: image.bytes as unknown as ExcelJS.Buffer, extension: image.excelExtension }); sheet.addImage(id, { tl: { col: 0, row: 0 }, ext: { width: 75, height: 38 } }); } catch {} }
   for (let index = 0; index < snapshot.lines.length; index += 1) {
     const line = snapshot.lines[index];
-    const row = sheet.addRow(["", index + 1, `${line.productCode}\n${line.description}`, formatMoney(line.unitPriceMinor), `${line.quantity} ${line.unit}`, formatMoney(Math.round(line.quantity * line.unitPriceMinor))]);
+    const colorText = line.color ? `\nColor: ${line.color}` : "";
+    const row = sheet.addRow(["", index + 1, `${line.productCode}\n${line.description}${colorText}`, formatMoney(line.unitPriceMinor), `${line.quantity} ${line.unit}`, formatMoney(Math.round(line.quantity * line.unitPriceMinor))]);
     row.height = 58; row.alignment = { vertical: "middle", wrapText: true };
     if (line.productImageKey) { try { const image = await readConfiguredExportImage(line.productImageKey); const id = workbook.addImage({ buffer: image.bytes as unknown as ExcelJS.Buffer, extension: image.excelExtension }); sheet.addImage(id, { tl: { col: 0.1, row: row.number - 0.9 }, ext: { width: 64, height: 64 } }); } catch { sheet.getCell(row.number, 1).value = "Image unavailable"; } }
   }

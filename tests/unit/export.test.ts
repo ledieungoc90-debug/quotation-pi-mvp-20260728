@@ -41,3 +41,15 @@ it("embeds the selected company logo in PI Excel and PDF",async()=>{
  const storage=createPrivateStorage("./data/files");const key="logos/export-test.png";await storage.put(key,Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=","base64"));
  const withLogo={...snapshot,seller:{...snapshot.seller,logoKey:key}};const [excel,pdf]=await Promise.all([renderExcel(withLogo),renderPdf(withLogo)]);const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(excel as unknown as ExcelJS.Buffer);expect(workbook.getWorksheet(1)?.getImages()).toHaveLength(1);expect(pdf.toString("latin1")).toContain("/Subtype /Image");
 });
+
+it("includes the selected product color in PI Excel and PDF", async () => {
+ const colored={...snapshot,lines:[{...snapshot.lines[0],color:"Blue"}]};
+ const [excel,pdf]=await Promise.all([renderExcel(colored),renderPdf(colored)]);
+ const workbook=new ExcelJS.Workbook();
+ await workbook.xlsx.load(excel as unknown as ExcelJS.Buffer);
+ expect(workbook.getWorksheet(1)?.getColumn(3).values.join("\n")).toContain("Color: Blue");
+ const document=await getDocument({data:new Uint8Array(pdf)}).promise;
+ const page=await document.getPage(1);
+ const content=await page.getTextContent();
+ expect(content.items.map((item)=>("str" in item?item.str:"")).join(" ")).toContain("Color: Blue");
+});
