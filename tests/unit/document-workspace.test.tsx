@@ -122,3 +122,29 @@ it("edits preview product rows and recalculates read-only totals", () => {
   expect(screen.getByText("37.50", { selector: ".preview-line-total" })).toBeTruthy();
   expect(screen.queryByLabelText("编辑行金额 1")).toBeNull();
 });
+
+it("edits a catalog color and uses a two-row product-name control", () => {
+  render(
+    <DocumentEditor
+      products={[]}
+      settings={{}}
+      companyBundles={[panvetor]}
+      customers={[]}
+      initial={{
+        lines: [{
+          productCode: "C01",
+          description: "A deliberately long product name",
+          color: "Blue",
+          colorOptions: ["Blue", "Gray"],
+          quantity: 1,
+          unit: "PCS",
+          unitPriceMinor: 100,
+        }],
+      }}
+    />,
+  );
+
+  expect(screen.getByLabelText("颜色")).toHaveProperty("value", "Blue");
+  expect(screen.getByLabelText("产品名称").tagName).toBe("TEXTAREA");
+  expect(screen.getByRole("option", { name: "Gray" })).toBeTruthy();
+});

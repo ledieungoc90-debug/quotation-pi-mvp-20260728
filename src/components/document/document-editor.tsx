@@ -310,6 +310,7 @@ export function DocumentEditor({
       quantity: Number(line.quantity),
       unit: line.unit,
       unitPriceMinor: parseMoney(line.price || "0"),
+      ...(line.color?.trim() ? { color: line.color.trim() } : {}),
       ...(line.productImageKey
         ? { productImageKey: line.productImageKey }
         : {}),
