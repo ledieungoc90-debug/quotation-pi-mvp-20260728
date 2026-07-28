@@ -144,11 +144,20 @@ describe("syncDocumentToFeishu", () => {
       recordId: "rec-order",
       lineRecordIds: ["rec-line-1", "rec-line-2"],
     });
+    expect(createRecord).toHaveBeenNthCalledWith(
+      1,
+      "tbl-orders",
+      expect.objectContaining({
+        PI编号: "PI-20260728-0002",
+        选择产品SKU: ["rec-catalog-c01"],
+      }),
+    );
     expect(createRecord).toHaveBeenNthCalledWith(2, "tbl-lines", {
       明细编号: "PI-20260728-0002-01",
-      关联订单: [{ id: "rec-order" }],
-      选择目录SKU: [{ id: "rec-catalog-c01" }],
+      关联订单: ["rec-order"],
+      选择目录SKU: ["rec-catalog-c01"],
       SKU编号: "C01",
+      产品简称: "Blue car towel",
       产品描述: "Blue car towel",
       销售数量: 10,
       单位: "pcs",
@@ -158,8 +167,9 @@ describe("syncDocumentToFeishu", () => {
     });
     expect(createRecord).toHaveBeenNthCalledWith(3, "tbl-lines", {
       明细编号: "PI-20260728-0002-02",
-      关联订单: [{ id: "rec-order" }],
+      关联订单: ["rec-order"],
       SKU编号: "CUSTOM-1",
+      产品简称: "Custom towel",
       产品描述: "Custom towel",
       销售数量: 5,
       单位: "set",

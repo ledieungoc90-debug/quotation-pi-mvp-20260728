@@ -44,7 +44,12 @@ type SyncOptions = {
 
 function compactFields(fields: Record<string, unknown>) {
   return Object.fromEntries(
-    Object.entries(fields).filter(([, value]) => value !== "" && value != null),
+    Object.entries(fields).filter(
+      ([, value]) =>
+        value !== "" &&
+        value != null &&
+        (!Array.isArray(value) || value.length > 0),
+    ),
   );
 }
 
@@ -98,6 +103,13 @@ export async function syncDocumentToFeishu(
         ? Date.parse(`${snapshot.date}T00:00:00Z`)
         : undefined,
       订单状态: "待确认",
+      选择产品SKU: [
+        ...new Set(
+          (snapshot.lines ?? [])
+            .map((line) => line.sourceRecordId)
+            .filter((id): id is string => Boolean(id)),
+        ),
+      ],
     }),
   );
   const lineRecordIds: string[] = [];
@@ -107,11 +119,12 @@ export async function syncDocumentToFeishu(
         options.orderLineTableId,
         compactFields({
           明细编号: `${snapshot.number}-${String(index + 1).padStart(2, "0")}`,
-          关联订单: [{ id: created.record_id }],
+          关联订单: [created.record_id],
           选择目录SKU: line.sourceRecordId
-            ? [{ id: line.sourceRecordId }]
+            ? [line.sourceRecordId]
             : undefined,
           SKU编号: line.productCode,
+          产品简称: line.description,
           产品描述: line.description,
           销售数量: line.quantity,
           单位: normalizeUnit(line.unit),
