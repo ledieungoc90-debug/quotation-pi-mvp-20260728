@@ -82,3 +82,17 @@
 - 目标单据 `PI-20260729-0002` 的详情页已包含“最终 PDF 预览”。
 - 版本 1 预览接口返回 HTTP 200、`application/pdf` 和 `Content-Disposition: inline`。
 - 自动验证：50 个测试文件、160 项测试通过；TypeScript、ESLint 和生产构建通过。
+
+## 2026-07-29 PI 快速图片预览验收
+
+- 生产部署提交：`8d67333`。
+- 部署前备份：`/opt/quotation-pi/backups/pre-fast-preview-20260729201232.tar.gz`，大小 22,747,009 字节。
+- 发布归档 SHA-256：`87c2dda10bdffac56dd256b033919004fdc2c58cd8f5df841fe2138c0c1105ff`，本地与服务器一致。
+- 详情页首屏由最终 PDF 第一页生成 PNG，不再自动创建 PDF iframe；完整 PDF 仅在点击后打开。
+- 目标单据 `PI-20260729-0002` 的版本 3 旧 PDF 已成功自动补图。
+- 首次补图耗时约 241ms；缓存后服务器读取约 11ms。
+- 预览 PNG 为 893×1263、7,224 字节；对应完整 PDF 为 197,131 字节。
+- PNG、PDF 和 Excel 版本响应提供私有一年不可变缓存、ETag、Content-Length，并在匹配 ETag 时返回 304。
+- 部署后 `quotation-pi-app` 为 `healthy`，`/health` 返回 `{"status":"ok"}`。
+- 生产数据保持 88 个有效产品、20 份历史单据、21 个可用导出版本。
+- 自动验证：52 个测试文件、169 项测试通过；TypeScript、ESLint 和生产构建通过。
