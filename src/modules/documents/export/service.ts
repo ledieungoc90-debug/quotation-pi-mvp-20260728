@@ -12,9 +12,10 @@ import { syncConfiguredDocumentToFeishu } from "@/modules/orders/sync";
 
 const storage=createPrivateStorage(resolve(/* turbopackIgnore: true */ process.env.PRIVATE_STORAGE_DIR??"./data/files"));
 type Reservation={id:string;excelKey:string;pdfKey:string;previewKey?:string};
+export const EXPORTED_PREVIEW_REVISION=2;
 
 function previewKeyFromPdfKey(pdfKey:string){
-  return pdfKey.endsWith(".pdf")?`${pdfKey.slice(0,-4)}.preview.png`:`${pdfKey}.preview.png`;
+  return pdfKey.endsWith(".pdf")?`${pdfKey.slice(0,-4)}.preview-v${EXPORTED_PREVIEW_REVISION}.png`:`${pdfKey}.preview-v${EXPORTED_PREVIEW_REVISION}.png`;
 }
 
 async function removeReservation(reservation:Reservation,createdBefore?:string){
@@ -69,6 +70,10 @@ export async function exportDocument(id:string){
   }
 }
 export function listVersions(id:string){migrate();return sqlite.prepare("SELECT version,excel_key,pdf_key,created_at FROM document_versions WHERE document_id=? AND status='READY' ORDER BY version DESC").all(id) as Array<{version:number;excel_key:string;pdf_key:string;created_at:string}>;}
+export function latestMatchingVersion(id:string,snapshotJson:string){
+  migrate();
+  return sqlite.prepare("SELECT version FROM document_versions WHERE document_id=? AND snapshot_json=? AND status='READY' ORDER BY version DESC LIMIT 1").get(id,snapshotJson) as {version:number}|undefined;
+}
 export async function readVersionFile(id:string,version:number,format:"xlsx"|"pdf"){migrate();const row=sqlite.prepare("SELECT excel_key,pdf_key FROM document_versions WHERE document_id=? AND version=? AND status='READY'").get(id,version) as {excel_key:string;pdf_key:string}|undefined;if(!row)throw new Error("Version not found");return storage.read(format==="xlsx"?row.excel_key:row.pdf_key);}
 export async function readVersionPreview(id:string,version:number){
   migrate();

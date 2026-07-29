@@ -18,7 +18,7 @@ describe("DocumentPdfPreview", () => {
       screen
         .getByTitle("PI PDF 第一页预览")
         .getAttribute("src")
-        ?.endsWith("/documents/d1/versions/3/preview"),
+        ?.endsWith("/documents/d1/versions/3/preview?rev=2"),
     ).toBe(true);
     expect(screen.queryByTitle("PI PDF 预览")).toBeNull();
     expect(
@@ -38,7 +38,7 @@ describe("DocumentPdfPreview", () => {
       screen
         .getByTitle("PI PDF 第一页预览")
         .getAttribute("src")
-        ?.endsWith("/documents/d1/versions/2/preview"),
+        ?.endsWith("/documents/d1/versions/2/preview?rev=2"),
     ).toBe(true);
     expect(
       screen.getByRole("link", { name: "下载 Excel" }).getAttribute("href"),

@@ -376,3 +376,5 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .app-error small {
   color: var(--workspace-muted);
 }
+.draft-preview-page{max-width:1100px;margin:0 auto;padding:32px 24px 64px}.draft-preview-header{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:24px}.draft-submit{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.draft-preview-page .document-preview-image-link{display:block;max-width:893px;margin:0 auto}
+@media (max-width:760px){.draft-preview-header{align-items:flex-start;flex-direction:column}.draft-preview-page{padding:20px 12px 40px}}

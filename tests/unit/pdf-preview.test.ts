@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import sharp from "sharp";
 import { renderPdf } from "@/modules/documents/export/pdf";
@@ -48,4 +49,17 @@ it("renders the first page of the final PDF as a readable PNG", async () => {
   expect(metadata.format).toBe("png");
   expect(metadata.width).toBeGreaterThan(800);
   expect(metadata.height).toBeGreaterThan(metadata.width ?? 0);
+  const { channels } = await sharp(preview).stats();
+  expect(Math.min(...channels.slice(0, 3).map((channel) => channel.min))).toBeLessThan(
+    245,
+  );
+});
+
+it("uses the PDF.js canvas API without the mutually exclusive canvasContext", () => {
+  const source = readFileSync(
+    new URL("../../src/modules/documents/export/pdf-preview.ts", import.meta.url),
+    "utf8",
+  );
+
+  expect(source).not.toContain("canvasContext:");
 });

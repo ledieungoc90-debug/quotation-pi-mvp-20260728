@@ -195,7 +195,7 @@ describe("DocumentEditor local drafts", () => {
     expect(await screen.findByText("数据库暂时不可用")).toBeTruthy();
   });
 
-  it("saves and exports when the user generates a formal PI", async () => {
+  it("saves and opens preview without exporting a formal PI", async () => {
     render(
       <DocumentEditor
         products={[]}
@@ -218,14 +218,10 @@ describe("DocumentEditor local drafts", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "生成正式 PI" }));
+    fireEvent.click(screen.getByRole("button", { name: "预览 PI" }));
 
     await waitFor(() => expect(saveDraftMock).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(fetch).toHaveBeenCalledWith("/documents/saved-1/export", {
-        method: "POST",
-      }),
-    );
-    expect(routerPushMock).toHaveBeenCalledWith("/documents/saved-1");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(routerPushMock).toHaveBeenCalledWith("/documents/saved-1/preview");
   });
 });

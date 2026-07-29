@@ -356,7 +356,7 @@ export function DocumentEditor({
         if (saving) return;
         const submitter = (event.nativeEvent as SubmitEvent)
           .submitter as HTMLButtonElement | null;
-        const intent = submitter?.value === "generate" ? "generate" : "draft";
+        const intent = submitter?.value === "preview" ? "preview" : "draft";
         setSaving(true);
         setSaveError("");
         const result = await saveDraftAction(new FormData(event.currentTarget));
@@ -365,30 +365,15 @@ export function DocumentEditor({
           setSaveError(result.error);
           return;
         }
-        if (intent === "generate") {
-          const response = await fetch(`/documents/${result.id}/export`, {
-            method: "POST",
-          });
-          const exportResult = (await response.json()) as {
-            error?: string;
-            issues?: Array<{ message: string }>;
-          };
-          if (!response.ok) {
-            setSaving(false);
-            setSaveError(
-              [
-                exportResult.error ?? "PI 生成失败",
-                ...(exportResult.issues ?? []).map((issue) => issue.message),
-              ].join("；"),
-            );
-            return;
-          }
-        }
         setSaving(false);
         setStorageReady(false);
         clearLocalDraft(window.localStorage, draftKey);
         setDirty(false);
-        router.push(`/documents/${result.id}`);
+        router.push(
+          intent === "preview"
+            ? `/documents/${result.id}/preview`
+            : `/documents/${result.id}`,
+        );
       }}
     >
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />

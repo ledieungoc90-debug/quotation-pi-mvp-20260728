@@ -45,18 +45,18 @@ it("updates the live preview while customer data changes", () => {
   expect(screen.getByLabelText("预览客户公司")).toHaveProperty("value", "Acme Buyer");
 });
 
-it("allows formal PI generation during early setup with incomplete company details", () => {
+it("allows PI preview during early setup with incomplete company details", () => {
   render(<DocumentEditor products={[]} settings={{}} companyBundles={[panvetor]} customers={[]} initial={{type:"PI"}} />);
   expect(screen.getByText("PI 实时预览")).toBeTruthy();
   expect((screen.getByRole("button",{name:"保存草稿"}) as HTMLButtonElement).disabled).toBe(false);
-  const generate = screen.getByRole("button", { name: "生成正式 PI" }) as HTMLButtonElement;
+  const generate = screen.getByRole("button", { name: "预览 PI" }) as HTMLButtonElement;
   expect(generate.disabled).toBe(false);
   expect(generate.type).toBe("submit");
 });
 
 it("does not show PI formal-generation state for a quotation",()=>{
   render(<DocumentEditor products={[]} settings={{}} companyBundles={[panvetor]} customers={[]} />);
-  expect(screen.queryByRole("button",{name:"生成正式 PI"})).toBeNull();
+  expect(screen.queryByRole("button",{name:"预览 PI"})).toBeNull();
   expect(screen.queryByText("公司资料待完善")).toBeNull();
 });
 

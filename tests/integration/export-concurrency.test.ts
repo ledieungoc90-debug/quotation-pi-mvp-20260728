@@ -28,7 +28,7 @@ vi.mock("@/lib/storage",async(importOriginal)=>{
             storageControl.failNextPdfPut=false;
             throw new Error("simulated pdf write failure");
           }
-          if(key.startsWith("documents/")&&key.endsWith(".preview.png")&&storageControl.failNextPreviewPut){
+          if(key.startsWith("documents/")&&key.endsWith(".preview-v2.png")&&storageControl.failNextPreviewPut){
             storageControl.failNextPreviewPut=false;
             throw new Error("simulated preview write failure");
           }
@@ -197,7 +197,7 @@ it("backfills and caches a preview for an older PDF-only version", async () => {
   const draft = saveDraft(basePi());
   await exportDocument(draft.id);
   const version = listVersions(draft.id)[0];
-  const previewKey = version.pdf_key.replace(/\.pdf$/, ".preview.png");
+  const previewKey = version.pdf_key.replace(/\.pdf$/, ".preview-v2.png");
   const storage = createPrivateStorage(
     resolve(process.env.PRIVATE_STORAGE_DIR ?? "./data/files"),
   );

@@ -36,7 +36,7 @@ export function DocumentPdfPreview({
   const pdfPreviewUrl = `${baseUrl}/pdf?disposition=inline`;
   const pdfDownloadUrl = `${baseUrl}/pdf`;
   const xlsxDownloadUrl = `${baseUrl}/xlsx`;
-  const imagePreviewUrl = `${baseUrl}/preview`;
+  const imagePreviewUrl = `${baseUrl}/preview?rev=2`;
   const imageFailed = failedVersion === selectedVersion;
 
   return (

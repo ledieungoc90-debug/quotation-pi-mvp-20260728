@@ -29,8 +29,8 @@ export function WorkspaceToolbar({
         {saving ? "正在保存…" : "保存草稿"}
       </button>
       {type === "PI" ? (
-        <button type="submit" name="intent" value="generate" disabled={saving}>
-          {saving ? "正在生成…" : "生成正式 PI"}
+        <button type="submit" name="intent" value="preview" disabled={saving}>
+          {saving ? "正在生成预览…" : "预览 PI"}
         </button>
       ) : null}
     </div>
