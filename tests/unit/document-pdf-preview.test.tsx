@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { DocumentPdfPreview } from "@/components/document/document-pdf-preview";
+
+const versions = [
+  { version: 3, createdAt: "2026-07-29T09:00:00.000Z" },
+  { version: 2, createdAt: "2026-07-29T08:00:00.000Z" },
+];
+
+afterEach(cleanup);
+
+describe("DocumentPdfPreview", () => {
+  it("previews the newest supplied version and exposes exact downloads", () => {
+    render(<DocumentPdfPreview documentId="d1" versions={versions} />);
+
+    expect(screen.getByTitle("PI PDF 预览").getAttribute("src")).toBe(
+      "/documents/d1/versions/3/pdf?disposition=inline",
+    );
+    expect(screen.getByRole("link", { name: "下载 PDF" }).getAttribute("href")).toBe(
+      "/documents/d1/versions/3/pdf",
+    );
+  });
+
+  it("switches preview and both downloads to a historical version", () => {
+    render(<DocumentPdfPreview documentId="d1" versions={versions} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /版本 2/ }));
+
+    expect(screen.getByTitle("PI PDF 预览").getAttribute("src")).toBe(
+      "/documents/d1/versions/2/pdf?disposition=inline",
+    );
+    expect(
+      screen.getByRole("link", { name: "下载 Excel" }).getAttribute("href"),
+    ).toBe("/documents/d1/versions/2/xlsx");
+    expect(
+      screen.getByRole("button", { name: /版本 2/ }).getAttribute("aria-pressed"),
+    ).toBe("true");
+  });
+});
