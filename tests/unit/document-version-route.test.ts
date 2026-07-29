@@ -27,7 +27,34 @@ describe("document version route", () => {
 
     expect(response.headers.get("content-type")).toBe("application/pdf");
     expect(response.headers.get("content-disposition")).toContain("inline;");
+    expect(response.headers.get("cache-control")).toBe(
+      "private, max-age=31536000, immutable",
+    );
+    expect(response.headers.get("content-length")).toBe("4");
+    expect(response.headers.get("etag")).toMatch(/^"[a-f0-9]{64}"$/);
     expect(mocks.readVersionFile).toHaveBeenCalledWith("d1", 2, "pdf");
+  });
+
+  it("returns 304 when the immutable file ETag matches", async () => {
+    const { GET } = await import(
+      "@/app/documents/[id]/versions/[version]/[format]/route"
+    );
+    const context = {
+      params: Promise.resolve({ id: "d1", version: "2", format: "pdf" }),
+    };
+    const first = await GET(
+      new Request("http://localhost/documents/d1/versions/2/pdf"),
+      context,
+    );
+    const response = await GET(
+      new Request("http://localhost/documents/d1/versions/2/pdf", {
+        headers: { "If-None-Match": first.headers.get("etag") ?? "" },
+      }),
+      context,
+    );
+
+    expect(response.status).toBe(304);
+    expect(await response.text()).toBe("");
   });
 
   it("keeps ordinary PDF and XLSX requests as downloads", async () => {

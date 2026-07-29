@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { immutableFileResponse } from "@/lib/immutable-response";
 import { readVersionFile } from "@/modules/documents/export/service";
 
 export async function GET(
@@ -26,15 +27,12 @@ export async function GET(
       format === "pdf" && url.searchParams.get("disposition") === "inline";
     const disposition = inline ? "inline" : "attachment";
 
-    return new NextResponse(new Uint8Array(bytes), {
-      headers: {
-        "Content-Type":
-          format === "pdf"
-            ? "application/pdf"
-            : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": `${disposition}; filename="document-v${versionNumber}.${format}"`,
-        "X-Content-Type-Options": "nosniff",
-      },
+    return immutableFileResponse(request, bytes, {
+      "Content-Type":
+        format === "pdf"
+          ? "application/pdf"
+          : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `${disposition}; filename="document-v${versionNumber}.${format}"`,
     });
   } catch {
     return new NextResponse("Not found", { status: 404 });

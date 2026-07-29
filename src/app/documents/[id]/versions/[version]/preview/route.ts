@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { immutableFileResponse } from "@/lib/immutable-response";
 import { readVersionPreview } from "@/modules/documents/export/service";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   {
     params,
   }: {
@@ -17,12 +18,9 @@ export async function GET(
 
   try {
     const bytes = await readVersionPreview(id, versionNumber);
-    return new NextResponse(new Uint8Array(bytes), {
-      headers: {
-        "Content-Type": "image/png",
-        "Content-Disposition": `inline; filename="document-v${versionNumber}-preview.png"`,
-        "X-Content-Type-Options": "nosniff",
-      },
+    return immutableFileResponse(request, bytes, {
+      "Content-Type": "image/png",
+      "Content-Disposition": `inline; filename="document-v${versionNumber}-preview.png"`,
     });
   } catch {
     return new NextResponse("Not found", { status: 404 });
