@@ -15,8 +15,10 @@ export async function renderPdfFirstPagePreview(pdf: Buffer) {
       Math.ceil(viewport.width),
       Math.ceil(viewport.height),
     );
+    const context = canvas.getContext("2d");
     await page.render({
-      canvas: canvas as never,
+      canvas: null,
+      canvasContext: context as never,
       viewport,
     }).promise;
     return canvas.toBuffer("image/png");

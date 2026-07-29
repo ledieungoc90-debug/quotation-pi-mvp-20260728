@@ -55,11 +55,12 @@ it("renders the first page of the final PDF as a readable PNG", async () => {
   );
 });
 
-it("uses the PDF.js canvas API without the mutually exclusive canvasContext", () => {
+it("uses the PDF.js context API with its mutually exclusive canvas set to null", () => {
   const source = readFileSync(
     new URL("../../src/modules/documents/export/pdf-preview.ts", import.meta.url),
     "utf8",
   );
 
-  expect(source).not.toContain("canvasContext:");
+  expect(source).toContain("canvas: null");
+  expect(source).toContain("canvasContext: context");
 });
