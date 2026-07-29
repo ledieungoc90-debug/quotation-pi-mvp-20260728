@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 export type DocumentExportVersion = {
   version: number;
@@ -87,16 +88,15 @@ export function DocumentPdfPreview({
           rel="noreferrer"
           aria-label="查看完整 PDF"
         >
-          <img
+          <Image
             className="document-preview-image"
             title="PI PDF 第一页预览"
             alt={`版本 ${selectedVersion} 的 PI PDF 第一页`}
             src={imagePreviewUrl}
             width={893}
             height={1263}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
+            priority
+            unoptimized
             onError={() => setFailedVersion(selectedVersion)}
           />
         </a>

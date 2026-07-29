@@ -14,9 +14,12 @@ describe("DocumentPdfPreview", () => {
   it("shows an image from the newest PDF without loading a PDF iframe", () => {
     render(<DocumentPdfPreview documentId="d1" versions={versions} />);
 
-    expect(screen.getByTitle("PI PDF 第一页预览").getAttribute("src")).toBe(
-      "/documents/d1/versions/3/preview",
-    );
+    expect(
+      screen
+        .getByTitle("PI PDF 第一页预览")
+        .getAttribute("src")
+        ?.endsWith("/documents/d1/versions/3/preview"),
+    ).toBe(true);
     expect(screen.queryByTitle("PI PDF 预览")).toBeNull();
     expect(
       screen.getByRole("link", { name: "打开完整 PDF" }).getAttribute("href"),
@@ -31,9 +34,12 @@ describe("DocumentPdfPreview", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /版本 2/ }));
 
-    expect(screen.getByTitle("PI PDF 第一页预览").getAttribute("src")).toBe(
-      "/documents/d1/versions/2/preview",
-    );
+    expect(
+      screen
+        .getByTitle("PI PDF 第一页预览")
+        .getAttribute("src")
+        ?.endsWith("/documents/d1/versions/2/preview"),
+    ).toBe(true);
     expect(
       screen.getByRole("link", { name: "下载 Excel" }).getAttribute("href"),
     ).toBe("/documents/d1/versions/2/xlsx");

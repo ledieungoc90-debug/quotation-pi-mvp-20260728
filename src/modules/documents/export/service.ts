@@ -53,11 +53,9 @@ export async function exportDocument(id:string){
   })();
 
   try{
-    await Promise.all([
-      storage.put(reservation.excelKey,excel),
-      storage.put(reservation.pdfKey,pdf),
-      storage.put(reservation.previewKey,preview),
-    ]);
+    await storage.put(reservation.excelKey,excel);
+    await storage.put(reservation.pdfKey,pdf);
+    await storage.put(reservation.previewKey,preview);
     sqlite.transaction(()=>{
       sqlite.prepare("UPDATE document_versions SET status='READY' WHERE id=? AND status='PENDING'").run(exportId);
       sqlite.prepare("UPDATE documents SET status='EXPORTED',updated_at=? WHERE id=? AND status=? AND updated_at=? AND snapshot_json=?").run(now,id,d.status,d.updated_at,d.snapshot_json);
