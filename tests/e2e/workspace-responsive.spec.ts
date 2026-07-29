@@ -151,6 +151,35 @@ for (const route of ["/documents", "/settings", "/settings/products"]) {
   });
 }
 
+test("exported document PDF detail remains usable on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/documents");
+  const exportedDocument = page.locator('a[href^="/documents/"]').first();
+  test.skip(
+    (await exportedDocument.count()) === 0,
+    "需要至少一份已导出的测试单据",
+  );
+
+  await exportedDocument.click();
+  const preview = page.getByTitle("PI PDF 预览");
+  test.skip(
+    (await preview.count()) === 0,
+    "测试数据中的首份单据尚未导出 PDF",
+  );
+
+  await expect(page.getByRole("link", { name: /编辑 (PI|报价单)/ })).toBeVisible();
+  await expect(preview).toBeVisible();
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+});
+
 test("workspace honors reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
