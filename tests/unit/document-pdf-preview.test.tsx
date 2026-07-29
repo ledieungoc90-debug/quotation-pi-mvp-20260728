@@ -11,12 +11,16 @@ const versions = [
 afterEach(cleanup);
 
 describe("DocumentPdfPreview", () => {
-  it("previews the newest supplied version and exposes exact downloads", () => {
+  it("shows an image from the newest PDF without loading a PDF iframe", () => {
     render(<DocumentPdfPreview documentId="d1" versions={versions} />);
 
-    expect(screen.getByTitle("PI PDF 预览").getAttribute("src")).toBe(
-      "/documents/d1/versions/3/pdf?disposition=inline",
+    expect(screen.getByTitle("PI PDF 第一页预览").getAttribute("src")).toBe(
+      "/documents/d1/versions/3/preview",
     );
+    expect(screen.queryByTitle("PI PDF 预览")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "打开完整 PDF" }).getAttribute("href"),
+    ).toBe("/documents/d1/versions/3/pdf?disposition=inline");
     expect(screen.getByRole("link", { name: "下载 PDF" }).getAttribute("href")).toBe(
       "/documents/d1/versions/3/pdf",
     );
@@ -27,8 +31,8 @@ describe("DocumentPdfPreview", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /版本 2/ }));
 
-    expect(screen.getByTitle("PI PDF 预览").getAttribute("src")).toBe(
-      "/documents/d1/versions/2/pdf?disposition=inline",
+    expect(screen.getByTitle("PI PDF 第一页预览").getAttribute("src")).toBe(
+      "/documents/d1/versions/2/preview",
     );
     expect(
       screen.getByRole("link", { name: "下载 Excel" }).getAttribute("href"),
@@ -36,5 +40,17 @@ describe("DocumentPdfPreview", () => {
     expect(
       screen.getByRole("button", { name: /版本 2/ }).getAttribute("aria-pressed"),
     ).toBe("true");
+  });
+
+  it("falls back to the full PDF when the preview image fails", () => {
+    render(<DocumentPdfPreview documentId="d1" versions={versions} />);
+
+    fireEvent.error(screen.getByTitle("PI PDF 第一页预览"));
+
+    expect(screen.getByText("预览图加载失败")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "打开完整 PDF" }).getAttribute("href"),
+    ).toBe("/documents/d1/versions/3/pdf?disposition=inline");
+    expect(screen.queryByTitle("PI PDF 第一页预览")).toBeNull();
   });
 });

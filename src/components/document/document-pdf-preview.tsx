@@ -28,12 +28,15 @@ export function DocumentPdfPreview({
   versions,
 }: DocumentPdfPreviewProps) {
   const [selectedVersion, setSelectedVersion] = useState(versions[0]?.version);
+  const [failedVersion, setFailedVersion] = useState<number>();
   if (!selectedVersion) return null;
 
   const baseUrl = `/documents/${documentId}/versions/${selectedVersion}`;
   const pdfPreviewUrl = `${baseUrl}/pdf?disposition=inline`;
   const pdfDownloadUrl = `${baseUrl}/pdf`;
   const xlsxDownloadUrl = `${baseUrl}/xlsx`;
+  const imagePreviewUrl = `${baseUrl}/preview`;
+  const imageFailed = failedVersion === selectedVersion;
 
   return (
     <section
@@ -43,13 +46,13 @@ export function DocumentPdfPreview({
       <div className="document-preview-toolbar">
         <div>
           <h2 id="pdf-preview-heading">最终 PDF 预览</h2>
-          <p>页面展示与最终下载文件完全相同。</p>
+          <p>首图由最终 PDF 直接生成，点击可打开完整文件。</p>
         </div>
         <div className="document-preview-downloads">
           <a href={pdfDownloadUrl}>下载 PDF</a>
           <a href={xlsxDownloadUrl}>下载 Excel</a>
           <a href={pdfPreviewUrl} target="_blank" rel="noreferrer">
-            在新窗口预览
+            打开完整 PDF
           </a>
         </div>
       </div>
@@ -68,18 +71,36 @@ export function DocumentPdfPreview({
         ))}
       </div>
 
-      <iframe
-        className="document-pdf-frame"
-        title="PI PDF 预览"
-        src={pdfPreviewUrl}
-      />
-      <p className="document-preview-fallback">
-        如果浏览器没有显示 PDF，请
-        <a href={pdfPreviewUrl} target="_blank" rel="noreferrer">
-          单独打开
+      {imageFailed ? (
+        <div className="document-preview-error" role="status">
+          <strong>预览图加载失败</strong>
+          <p>完整 PDF 仍可正常打开和下载。</p>
+          <a href={pdfPreviewUrl} target="_blank" rel="noreferrer">
+            在新窗口打开完整 PDF
+          </a>
+        </div>
+      ) : (
+        <a
+          className="document-preview-image-link"
+          href={pdfPreviewUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="查看完整 PDF"
+        >
+          <img
+            className="document-preview-image"
+            title="PI PDF 第一页预览"
+            alt={`版本 ${selectedVersion} 的 PI PDF 第一页`}
+            src={imagePreviewUrl}
+            width={893}
+            height={1263}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            onError={() => setFailedVersion(selectedVersion)}
+          />
         </a>
-        或<a href={pdfDownloadUrl}>下载文件</a>。
-      </p>
+      )}
     </section>
   );
 }

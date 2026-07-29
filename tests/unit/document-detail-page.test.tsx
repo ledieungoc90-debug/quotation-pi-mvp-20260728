@@ -52,7 +52,8 @@ describe("document detail page", () => {
     expect(screen.getByRole("link", { name: "编辑 PI" }).getAttribute("href")).toBe(
       "/documents/d1/edit",
     );
-    expect(screen.getByTitle("PI PDF 预览")).toBeTruthy();
+    expect(screen.getByTitle("PI PDF 第一页预览")).toBeTruthy();
+    expect(screen.queryByTitle("PI PDF 预览")).toBeNull();
   });
 
   it("shows an export empty state without a PDF frame", async () => {
@@ -62,7 +63,7 @@ describe("document detail page", () => {
     render(await DocumentPage({ params: Promise.resolve({ id: "d1" }) }));
 
     expect(screen.getByText("这份 PI 还没有生成 PDF")).toBeTruthy();
-    expect(screen.queryByTitle("PI PDF 预览")).toBeNull();
+    expect(screen.queryByTitle("PI PDF 第一页预览")).toBeNull();
   });
 
   it("warns when saved edits are newer than the displayed export", async () => {
