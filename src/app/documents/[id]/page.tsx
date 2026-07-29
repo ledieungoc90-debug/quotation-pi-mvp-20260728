@@ -26,6 +26,7 @@ export default async function DocumentPage({
   const documentLabel =
     document.snapshot.type === "PI" ? "PI" : "报价单";
   const hasExport = previewVersions.length > 0;
+  const hasPendingChanges = hasExport && document.status !== "EXPORTED";
 
   return (
     <main className="document-detail-page">
@@ -35,7 +36,11 @@ export default async function DocumentPage({
           <div>
             <h1>{document.snapshot.number}</h1>
             <p className="document-status">
-              {document.status === "EXPORTED" ? "已导出" : "草稿已保存"}
+              {hasPendingChanges
+                ? "有修改待重新导出"
+                : document.status === "EXPORTED"
+                  ? "已导出"
+                  : "草稿已保存"}
             </p>
           </div>
           <div className="document-detail-actions">
@@ -64,7 +69,14 @@ export default async function DocumentPage({
       </div>
 
       {hasExport ? (
-        <DocumentPdfPreview documentId={id} versions={previewVersions} />
+        <>
+          {hasPendingChanges ? (
+            <p className="document-export-warning">
+              当前预览仍为最近一次导出的 PDF
+            </p>
+          ) : null}
+          <DocumentPdfPreview documentId={id} versions={previewVersions} />
+        </>
       ) : (
         <section className="document-preview-empty">
           <h2>这份 {documentLabel} 还没有生成 PDF</h2>

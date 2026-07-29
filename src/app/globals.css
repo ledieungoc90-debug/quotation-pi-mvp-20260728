@@ -228,6 +228,18 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   border-radius: 14px;
   background: #eef2f6;
 }
+.document-export-warning {
+  width: min(1180px, 100%);
+  margin: 20px auto 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fff3d6;
+  color: #7a4b00;
+  font-weight: 700;
+}
+.document-export-warning + .document-preview-section {
+  margin-top: 10px;
+}
 .document-preview-empty {
   padding-block: 56px;
   text-align: center;

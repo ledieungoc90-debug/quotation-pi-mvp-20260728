@@ -64,4 +64,29 @@ describe("document detail page", () => {
     expect(screen.getByText("这份 PI 还没有生成 PDF")).toBeTruthy();
     expect(screen.queryByTitle("PI PDF 预览")).toBeNull();
   });
+
+  it("warns when saved edits are newer than the displayed export", async () => {
+    mocks.getDocument.mockReturnValue({
+      id: "d1",
+      status: "DRAFT",
+      snapshot: {
+        number: "PI-20260729-0001",
+        type: "PI",
+        buyer: { company: "Buyer" },
+        currency: "USD",
+        totals: { totalMinor: 400 },
+      },
+    });
+    mocks.listVersions.mockReturnValue([
+      { version: 2, created_at: "2026-07-29T09:00:00.000Z" },
+    ]);
+    const { default: DocumentPage } = await import("@/app/documents/[id]/page");
+
+    render(await DocumentPage({ params: Promise.resolve({ id: "d1" }) }));
+
+    expect(screen.getByText("有修改待重新导出")).toBeTruthy();
+    expect(
+      screen.getByText("当前预览仍为最近一次导出的 PDF"),
+    ).toBeTruthy();
+  });
 });
