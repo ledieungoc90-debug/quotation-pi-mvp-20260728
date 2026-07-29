@@ -109,3 +109,12 @@
 - 生产容器内 PI 编辑页返回 HTTP 200，包含“预览 PI”，不包含“生成正式 PI”。
 - 生产数据保持 88 个有效产品、22 份历史单据、24 个 READY 导出版本。
 - 自动验证：56 个测试文件、180 项测试通过；TypeScript、ESLint 和生产构建通过。
+
+### Linux 生产预览自动显示修复
+
+- 最终修复提交：`ffa53ff`，容器运行时由 Node 20 升级到 Node 22.23.1。
+- 根因：PDF.js 在 Node 20 调用缺失的 `ArrayBuffer.transferToFixedLength()`，operator list 构建失败后生成全白 PNG；完整 PDF 本身不受影响。
+- 部署前备份：`/opt/quotation-pi/backups/pre-linux-preview-fix-20260729235942.tar.gz`，大小 25,859,461 字节。
+- 修复后生产草稿 PNG 为 893×1263、72,865 字节，RGB 通道最小值均为 0，图像熵为 0.5317，不再是全白图片。
+- 生产容器为 `healthy`，日志不再出现 `GetOperatorList` / `transferToFixedLength` 错误。
+- Chrome 实际页面验收：进入 PI 预览页后自动显示最终 PDF 第一页，无需点击“打开完整 PDF”。
