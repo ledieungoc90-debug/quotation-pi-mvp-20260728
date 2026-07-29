@@ -7,16 +7,21 @@ import { validateForExport, validatePresetLinkage } from "../validation";
 import { getCompanyPresetBundle } from "@/modules/settings/company-service";
 import { renderExcel } from "./excel";
 import { renderPdf } from "./pdf";
+import { renderPdfFirstPagePreview } from "./pdf-preview";
 import { syncConfiguredDocumentToFeishu } from "@/modules/orders/sync";
 
 const storage=createPrivateStorage(resolve(/* turbopackIgnore: true */ process.env.PRIVATE_STORAGE_DIR??"./data/files"));
-type Reservation={id:string;excelKey:string;pdfKey:string};
+type Reservation={id:string;excelKey:string;pdfKey:string;previewKey?:string};
+
+function previewKeyFromPdfKey(pdfKey:string){
+  return pdfKey.endsWith(".pdf")?`${pdfKey.slice(0,-4)}.preview.png`:`${pdfKey}.preview.png`;
+}
 
 async function removeReservation(reservation:Reservation,createdBefore?:string){
   const result=createdBefore
     ?sqlite.prepare("DELETE FROM document_versions WHERE id=? AND status='PENDING' AND created_at<=?").run(reservation.id,createdBefore)
     :sqlite.prepare("DELETE FROM document_versions WHERE id=? AND status='PENDING'").run(reservation.id);
-  if(result.changes===1)await Promise.allSettled([storage.delete(reservation.excelKey),storage.delete(reservation.pdfKey)]);
+  if(result.changes===1)await Promise.allSettled([storage.delete(reservation.excelKey),storage.delete(reservation.pdfKey),storage.delete(reservation.previewKey??previewKeyFromPdfKey(reservation.pdfKey))]);
 }
 
 async function cleanupStaleReservations(documentId:string){
@@ -35,6 +40,7 @@ export async function exportDocument(id:string){
   if(issues.length)throw Object.assign(new Error("Document is incomplete"),{issues});
 
   const [excel,pdf]=await Promise.all([renderExcel(d.snapshot),renderPdf(d.snapshot)]);
+  const preview=await renderPdfFirstPagePreview(pdf);
   const exportId=randomUUID();
   const now=new Date().toISOString();
   const reservation=sqlite.transaction(()=>{
@@ -43,12 +49,15 @@ export async function exportDocument(id:string){
     const stem=`documents/${id}/v${version}-${exportId}`;
     const excelKey=`${stem}.xlsx`,pdfKey=`${stem}.pdf`;
     sqlite.prepare("INSERT INTO document_versions (id,document_id,version,snapshot_json,excel_key,pdf_key,created_at,status) VALUES (?,?,?,?,?,?,?,'PENDING')").run(exportId,id,version,d.snapshot_json,excelKey,pdfKey,now);
-    return{version,excelKey,pdfKey};
+    return{version,excelKey,pdfKey,previewKey:previewKeyFromPdfKey(pdfKey)};
   })();
 
   try{
-    await storage.put(reservation.excelKey,excel);
-    await storage.put(reservation.pdfKey,pdf);
+    await Promise.all([
+      storage.put(reservation.excelKey,excel),
+      storage.put(reservation.pdfKey,pdf),
+      storage.put(reservation.previewKey,preview),
+    ]);
     sqlite.transaction(()=>{
       sqlite.prepare("UPDATE document_versions SET status='READY' WHERE id=? AND status='PENDING'").run(exportId);
       sqlite.prepare("UPDATE documents SET status='EXPORTED',updated_at=? WHERE id=? AND status=? AND updated_at=? AND snapshot_json=?").run(now,id,d.status,d.updated_at,d.snapshot_json);
@@ -57,9 +66,24 @@ export async function exportDocument(id:string){
     try{feishuSynced=(await syncConfiguredDocumentToFeishu(d.snapshot,"exported",reservation.version)).synced;}catch{}
     return {...reservation,feishuSynced};
   }catch(e){
-    await removeReservation({id:exportId,excelKey:reservation.excelKey,pdfKey:reservation.pdfKey});
+    await removeReservation({id:exportId,excelKey:reservation.excelKey,pdfKey:reservation.pdfKey,previewKey:reservation.previewKey});
     throw e;
   }
 }
 export function listVersions(id:string){migrate();return sqlite.prepare("SELECT version,excel_key,pdf_key,created_at FROM document_versions WHERE document_id=? AND status='READY' ORDER BY version DESC").all(id) as Array<{version:number;excel_key:string;pdf_key:string;created_at:string}>;}
 export async function readVersionFile(id:string,version:number,format:"xlsx"|"pdf"){migrate();const row=sqlite.prepare("SELECT excel_key,pdf_key FROM document_versions WHERE document_id=? AND version=? AND status='READY'").get(id,version) as {excel_key:string;pdf_key:string}|undefined;if(!row)throw new Error("Version not found");return storage.read(format==="xlsx"?row.excel_key:row.pdf_key);}
+export async function readVersionPreview(id:string,version:number){
+  migrate();
+  const row=sqlite.prepare("SELECT pdf_key FROM document_versions WHERE document_id=? AND version=? AND status='READY'").get(id,version) as {pdf_key:string}|undefined;
+  if(!row)throw new Error("Version not found");
+  const previewKey=previewKeyFromPdfKey(row.pdf_key);
+  try{
+    return await storage.read(previewKey);
+  }catch(error){
+    if(!(error&&typeof error==="object"&&"code" in error&&error.code==="ENOENT"))throw error;
+  }
+  const pdf=await storage.read(row.pdf_key);
+  const preview=await renderPdfFirstPagePreview(pdf);
+  await storage.put(previewKey,preview);
+  return preview;
+}

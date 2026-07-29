@@ -6,6 +6,7 @@ const storageControl=vi.hoisted(()=>({
   entered:undefined as (()=>void)|undefined,
   release:undefined as Promise<void>|undefined,
   failNextPdfPut:false,
+  failNextPreviewPut:false,
   throwOnDelete:false,
 }));
 
@@ -27,6 +28,10 @@ vi.mock("@/lib/storage",async(importOriginal)=>{
             storageControl.failNextPdfPut=false;
             throw new Error("simulated pdf write failure");
           }
+          if(key.startsWith("documents/")&&key.endsWith(".preview.png")&&storageControl.failNextPreviewPut){
+            storageControl.failNextPreviewPut=false;
+            throw new Error("simulated preview write failure");
+          }
           return storage.put(key,bytes);
         },
         async delete(key:string){
@@ -40,7 +45,7 @@ vi.mock("@/lib/storage",async(importOriginal)=>{
 
 import { sqlite } from "@/db/client";
 import { createPrivateStorage } from "@/lib/storage";
-import { exportDocument, listVersions, readVersionFile } from "@/modules/documents/export/service";
+import { exportDocument, listVersions, readVersionFile, readVersionPreview } from "@/modules/documents/export/service";
 import { getDocument, saveDraft } from "@/modules/documents/service";
 import { saveCompanyProfile, saveIncompleteCompanyProfile } from "@/modules/settings/company-service";
 
@@ -49,6 +54,7 @@ beforeEach(()=>{
   storageControl.entered=undefined;
   storageControl.release=undefined;
   storageControl.failNextPdfPut=false;
+  storageControl.failNextPreviewPut=false;
   storageControl.throwOnDelete=false;
 });
 
@@ -130,6 +136,21 @@ it("removes its reservation even when file cleanup throws",async()=>{
   expect(sqlite.prepare("SELECT COUNT(*) count FROM document_versions WHERE document_id=?").get(draft.id)).toEqual({count:0});
 });
 
+it("does not publish a version when its preview cannot be stored", async () => {
+  const draft = saveDraft(basePi());
+  storageControl.failNextPreviewPut = true;
+
+  await expect(exportDocument(draft.id)).rejects.toThrow(
+    "simulated preview write failure",
+  );
+
+  expect(
+    sqlite
+      .prepare("SELECT COUNT(*) count FROM document_versions WHERE document_id=?")
+      .get(draft.id),
+  ).toEqual({ count: 0 });
+});
+
 it("does not mark a newer draft exported when save races with export",async()=>{
   const draft=saveDraft(basePi());
   let release!:()=>void;
@@ -158,6 +179,38 @@ it("allocates distinct durable versions for concurrent exports", async()=>{
   await expect(readVersionFile(draft.id,1,"pdf")).resolves.toBeInstanceOf(Buffer);
   await expect(readVersionFile(draft.id,2,"xlsx")).resolves.toBeInstanceOf(Buffer);
   await expect(readVersionFile(draft.id,2,"pdf")).resolves.toBeInstanceOf(Buffer);
+  await expect(readVersionPreview(draft.id,1)).resolves.toSatisfy(
+    (bytes: Buffer) =>
+      bytes
+        .subarray(0,8)
+        .equals(Buffer.from([137,80,78,71,13,10,26,10])),
+  );
+  await expect(readVersionPreview(draft.id,2)).resolves.toSatisfy(
+    (bytes: Buffer) =>
+      bytes
+        .subarray(0,8)
+        .equals(Buffer.from([137,80,78,71,13,10,26,10])),
+  );
+});
+
+it("backfills and caches a preview for an older PDF-only version", async () => {
+  const draft = saveDraft(basePi());
+  await exportDocument(draft.id);
+  const version = listVersions(draft.id)[0];
+  const previewKey = version.pdf_key.replace(/\.pdf$/, ".preview.png");
+  const storage = createPrivateStorage(
+    resolve(process.env.PRIVATE_STORAGE_DIR ?? "./data/files"),
+  );
+  await storage.delete(previewKey);
+
+  const first = await readVersionPreview(draft.id, 1);
+  const second = await readVersionPreview(draft.id, 1);
+
+  expect(first.subarray(0, 8)).toEqual(
+    Buffer.from([137,80,78,71,13,10,26,10]),
+  );
+  expect(second).toEqual(first);
+  await expect(storage.read(previewKey)).resolves.toEqual(first);
 });
 
 it("exports an early-stage PI when the current source company is incomplete", async()=>{
