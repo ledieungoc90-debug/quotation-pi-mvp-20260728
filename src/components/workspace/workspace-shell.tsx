@@ -4,17 +4,64 @@ import { WorkspaceNav } from "./workspace-nav";
 
 type CompanyBundle = { company: { id: string; internal_name: string } };
 
-export function WorkspaceShell({ children, companyBundles, currentCompanyId }: { children: ReactNode; companyBundles: CompanyBundle[]; currentCompanyId: string }) {
+type WorkspaceShellProps = {
+  children: ReactNode;
+  companyBundles: CompanyBundle[];
+  currentCompanyId: string;
+  eyebrow?: string;
+  title?: string;
+  status?: string;
+  mainClassName?: string;
+};
+
+export function WorkspaceShell({
+  children,
+  companyBundles,
+  currentCompanyId,
+  eyebrow = "快速制单工作区",
+  title = "创建新的 PI",
+  status = "草稿",
+  mainClassName = "",
+}: WorkspaceShellProps) {
+  const companies = companyBundles.map(({ company }) => ({
+    id: company.id,
+    label: company.internal_name,
+  }));
+
   return (
     <div className="workspace-shell">
       <aside className="workspace-sidebar">
-        <div className="workspace-brand">维万AI超级助手</div>
+        <div className="workspace-brand">
+          <span className="workspace-brand-mark" aria-hidden="true">
+            V
+          </span>
+          <span>维万AI超级助手</span>
+        </div>
         <WorkspaceNav />
-        <CompanySwitcher companies={companyBundles.map(({ company }) => ({ id: company.id, label: company.internal_name }))} currentCompanyId={currentCompanyId} />
+        <CompanySwitcher
+          companies={companies}
+          currentCompanyId={currentCompanyId}
+        />
       </aside>
       <div className="workspace-content">
-        <header className="workspace-header"><div><p>快速制单工作区</p><h1>创建新的 PI</h1></div><div className="workspace-header-actions"><div className="mobile-company-switcher"><CompanySwitcher companies={companyBundles.map(({ company }) => ({ id: company.id, label: company.internal_name }))} currentCompanyId={currentCompanyId} /></div><span className="draft-status">草稿</span></div></header>
-        <main className="workspace-main">{children}</main>
+        <header className="workspace-header">
+          <div>
+            <p>{eyebrow}</p>
+            <h1>{title}</h1>
+          </div>
+          <div className="workspace-header-actions">
+            <div className="mobile-company-switcher">
+              <CompanySwitcher
+                companies={companies}
+                currentCompanyId={currentCompanyId}
+              />
+            </div>
+            <span className="workspace-status">{status}</span>
+          </div>
+        </header>
+        <main className={`workspace-main ${mainClassName}`.trim()}>
+          {children}
+        </main>
       </div>
     </div>
   );
