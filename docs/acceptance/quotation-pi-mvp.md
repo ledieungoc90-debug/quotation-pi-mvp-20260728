@@ -118,3 +118,16 @@
 - 修复后生产草稿 PNG 为 893×1263、72,865 字节，RGB 通道最小值均为 0，图像熵为 0.5317，不再是全白图片。
 - 生产容器为 `healthy`，日志不再出现 `GetOperatorList` / `transferToFixedLength` 错误。
 - Chrome 实际页面验收：进入 PI 预览页后自动显示最终 PDF 第一页，无需点击“打开完整 PDF”。
+
+## 2026-07-30 Airtable 风格工作区部署验收
+
+- 生产部署提交：`8769891982702adf897629ee67498b365dd2a4eb`。
+- 部署前数据与环境备份：`/opt/quotation-pi/backups/pre-airtable-ui-20260730T143547Z.tar.gz`，大小 27,645,146 字节，SHA-256 为 `2bcdb449e5ba61879d1b15afdf65604cce83c5593d06af15612a39d2c7e80f53`。
+- 部署前镜像回滚标签：`quotation-pi-app:rollback-20260730T143547Z`。
+- 发布归档：`/opt/quotation-pi/releases/release-8769891-20260730T143547Z.tar.gz`，大小 6,389,322 字节；本地与服务器 SHA-256 均为 `984d21e6f9524bc5be1c6d6a640d97cac5b8a297f93cb6b7670f346d1906ccb3`。
+- 发布差异不包含数据库 schema、迁移或飞书服务写入逻辑变更；仅重建 `quotation-pi-app`。
+- 部署后容器使用 Node `v22.23.2`，状态为 `healthy`，内网 `/health` 返回 `{"status":"ok"}`。
+- 生产数据部署前后保持一致：88 个有效产品、26 份历史单据、25 个 READY 导出版本、2 套公司资料。
+- 生产日志未发现数据库、飞书、PDF 渲染、未捕获异常或 Node 兼容性错误。
+- Chrome 实际页面验收：刷新生产首页后显示新的深色侧栏、统一工作区卡片和纸张预览；切换单据类型为 PI 后，“预览 PI”按钮可见，右侧显示 `PROFORMA INVOICE`。
+- 自动验证：60 个测试文件、187 项测试通过；ESLint、TypeScript 和生产构建通过；关键 Playwright 回归 24 项通过、1 项因无已导出测试单据按设计跳过。

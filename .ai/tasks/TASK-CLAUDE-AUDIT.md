@@ -121,3 +121,16 @@ what evidence is still required.
 - Next single action: run `scripts/agent/handoff-check.ps1`, then perform the
   read-only audit and present the backlog
 
+## Post-deployment update — 2026-07-30
+
+- Pull request 1 is merged and `main` is the active source branch.
+- The feature worktree was removed after the verified local merge.
+- Production application release: `8769891982702adf897629ee67498b365dd2a4eb`.
+- Production verification: 88 active products, 26 documents, 25 READY export
+  versions, 2 company profiles, healthy Node 22 container, and clean error-log
+  scan.
+- The Airtable-inspired workspace UI and PI preview action were verified in the
+  authenticated production Chrome session.
+- Claude Code should pull the latest `main`, run
+  `scripts/agent/handoff-check.ps1`, and begin with the read-only audit.
+
