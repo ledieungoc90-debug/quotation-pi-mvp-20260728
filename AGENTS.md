@@ -10,9 +10,11 @@ versioned PDF/Excel files, and synchronizing confirmed PI data to Feishu Base.
 
 - Git commits, the active task card in `.ai/tasks/`, tests, and deployment
   acceptance records are authoritative.
+- `DESIGN.md` is the visual source of truth for application UI changes.
 - Chat history and agent memory are temporary context, not project state.
 - Read the active task card and relevant files under `docs/ai/` before changing
   code.
+- Read `DESIGN.md` before changing layout, styling, or interaction behavior.
 - One task has one branch, one worktree, and one active writer.
 
 ## Current stack
@@ -114,4 +116,3 @@ An independent reviewer should prioritize:
 
 Do not report style preferences as defects. Findings should include severity,
 file/line evidence, impact, and a reproducible verification method.
-
