@@ -25,11 +25,23 @@ export function WorkspaceToolbar({
           <option value="PI">PI</option>
         </select>
       </label>
-      <button type="submit" name="intent" value="draft" disabled={saving}>
+      <button
+        className="button-secondary"
+        type="submit"
+        name="intent"
+        value="draft"
+        disabled={saving}
+      >
         {saving ? "正在保存…" : "保存草稿"}
       </button>
       {type === "PI" ? (
-        <button type="submit" name="intent" value="preview" disabled={saving}>
+        <button
+          className="button-primary"
+          type="submit"
+          name="intent"
+          value="preview"
+          disabled={saving}
+        >
           {saving ? "正在生成预览…" : "预览 PI"}
         </button>
       ) : null}

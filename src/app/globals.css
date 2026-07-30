@@ -594,3 +594,119 @@ label {
 .workspace-route {
   min-width: 0;
 }
+
+.button-primary {
+  border: 1px solid var(--ui-primary);
+  background: var(--ui-primary);
+  color: #fff;
+}
+
+.button-secondary {
+  border: 1px solid var(--ui-hairline);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+}
+
+.button-secondary:hover:not(:disabled) {
+  border-color: var(--ui-border-strong);
+  background: var(--ui-surface-hover);
+  color: var(--ui-ink);
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-title-row h2 {
+  margin: 0;
+}
+
+.section-count {
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.product-section-empty {
+  margin: 4px 0 0;
+  padding: 24px 16px;
+  border: 1px dashed var(--ui-hairline);
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-muted);
+  background: var(--ui-surface-soft);
+  text-align: center;
+}
+
+.product-picker-search {
+  margin-top: 12px;
+}
+
+.product-results {
+  gap: 10px;
+}
+
+.product-result {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  min-height: 92px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--ui-hairline);
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+  text-align: left;
+}
+
+.product-result:hover:not(:disabled) {
+  border-color: var(--ui-primary);
+  color: var(--ui-ink);
+  background: var(--ui-primary-soft);
+}
+
+.product-result > img,
+.product-result > .image-placeholder {
+  width: 64px;
+  height: 56px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-soft);
+  object-fit: contain;
+}
+
+.product-result > .image-placeholder {
+  display: grid;
+  place-items: center;
+}
+
+.product-result-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.product-result-code {
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.product-result-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ui-body);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.product-result-spec,
+.product-result-colors {
+  color: var(--ui-muted);
+  font-weight: 400;
+  line-height: 1.35;
+}

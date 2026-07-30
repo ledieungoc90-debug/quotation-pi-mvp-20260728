@@ -105,7 +105,7 @@ test("product picker is an accessible dismissible dialog", async ({ page }) => {
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "选择产品" });
   await expect(dialog).toBeVisible();
-  const search = page.getByPlaceholder("搜索产品代码或名称");
+  const search = page.getByRole("textbox", { name: "搜索产品" });
   await expect(search).toBeFocused();
   await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
   const urlBeforeEnter = page.url();
@@ -137,7 +137,7 @@ test("selected product and long content stay within the mobile viewport", async 
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/");
   await page.getByRole("button", { name: "从产品库选择" }).click();
-  await page.getByPlaceholder("搜索产品代码或名称").fill("A-001");
+  await page.getByRole("textbox", { name: "搜索产品" }).fill("A-001");
   await page.getByRole("button", { name: /A-001/ }).click();
   await page.getByLabel("产品名称", { exact:true }).fill("Very long product description ".repeat(12));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

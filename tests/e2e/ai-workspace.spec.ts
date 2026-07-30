@@ -15,7 +15,7 @@ test("imports the real catalog before company workspace acceptance", async ({ pa
 
 async function selectSharedProduct(page: import("@playwright/test").Page, code: string) {
   await page.getByRole("button", { name:"从产品库选择" }).click();
-  await page.getByPlaceholder("搜索产品代码或名称").fill(code);
+  await page.getByRole("textbox", { name: "搜索产品" }).fill(code);
   await page.getByRole("button", { name:new RegExp(`^${code} `) }).click();
   await expect(page.getByRole("row", { name:new RegExp(code) })).toBeVisible();
 }

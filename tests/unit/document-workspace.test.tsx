@@ -54,6 +54,24 @@ it("allows PI preview during early setup with incomplete company details", () =>
   expect(generate.type).toBe("submit");
 });
 
+it("uses a secondary save action and a single primary PI preview action", () => {
+  render(
+    <DocumentEditor
+      products={[]}
+      settings={{}}
+      companyBundles={[panvetor]}
+      customers={[]}
+      initial={{ type: "PI" }}
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: "保存草稿" }).className,
+  ).toContain("button-secondary");
+  expect(
+    screen.getByRole("button", { name: "预览 PI" }).className,
+  ).toContain("button-primary");
+});
+
 it("does not show PI formal-generation state for a quotation",()=>{
   render(<DocumentEditor products={[]} settings={{}} companyBundles={[panvetor]} customers={[]} />);
   expect(screen.queryByRole("button",{name:"预览 PI"})).toBeNull();

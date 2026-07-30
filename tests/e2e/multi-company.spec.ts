@@ -31,7 +31,7 @@ test("switches bound presets and keeps seller edits document-local", async ({pag
   await page.getByLabel("客户公司", { exact:true }).fill("Override Buyer");
   await page.getByLabel("地址",{exact:true}).fill("London");
   await page.getByRole("button",{name:"从产品库选择"}).click();
-  await page.getByPlaceholder("搜索产品代码或名称").fill("E2E-001");
+  await page.getByRole("textbox", { name: "搜索产品" }).fill("E2E-001");
   await page.getByRole("button",{name:/E2E-001 Test Organizer/}).click();
   await page.getByLabel("单价",{exact:true}).fill("10");
   await page.getByRole("button",{name:"保存草稿"}).click();
@@ -48,7 +48,7 @@ test("keeps A-001 and C-016 shared while switching workspace companies", async (
     await page.getByLabel("开票/报价公司").selectOption({ label:company });
     await page.getByRole("button", { name:"从产品库选择" }).click();
     for (const code of ["A-001", "C-016"]) {
-      await page.getByPlaceholder("搜索产品代码或名称").fill(code);
+      await page.getByRole("textbox", { name: "搜索产品" }).fill(code);
       await expect(page.getByRole("button", { name:new RegExp(`^${code} `) })).toBeVisible();
     }
   }

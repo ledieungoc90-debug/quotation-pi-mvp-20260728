@@ -17,6 +17,8 @@ describe("ProductPicker product sources", () => {
       id: "source-b:record-c01",
       code: "C01",
       name_en: "Car towel",
+      description: "40 × 40 cm · 500 GSM",
+      colorOptions: ["Blue", "Gray"],
       image_key: "",
       sourceId: "source-b",
       sourceRecordId: "record-c01",
@@ -63,6 +65,11 @@ describe("ProductPicker product sources", () => {
 
     expect((await screen.findByText("Car towel")).className).toContain(
       "product-result-name",
+    );
+    expect(screen.getByText("40 × 40 cm · 500 GSM")).toBeTruthy();
+    expect(screen.getByText("颜色：Blue、Gray")).toBeTruthy();
+    expect(screen.getByLabelText("搜索产品").getAttribute("placeholder")).toBe(
+      "搜索 SKU、简称或规格",
     );
     fireEvent.click(await screen.findByRole("button", { name: "C01 Car towel" }));
     expect(selected).toHaveBeenCalledWith(product);

@@ -159,15 +159,19 @@ export function ProductPicker({
                 {loadError}
               </p>
             ) : null}
-            <input
-              autoFocus
-              placeholder="搜索产品代码或名称"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") event.preventDefault();
-              }}
-            />
+            <label className="product-picker-search">
+              <span>搜索产品</span>
+              <input
+                autoFocus
+                aria-label="搜索产品"
+                placeholder="搜索 SKU、简称或规格"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") event.preventDefault();
+                }}
+              />
+            </label>
             <div className="product-results">
               {matches.map((product) => (
                 <button
@@ -190,14 +194,24 @@ export function ProductPicker({
                   ) : (
                     <span className="image-placeholder">无图</span>
                   )}
-                  <span>
-                    <b>{product.code}</b>
-                    <small
+                  <span className="product-result-copy">
+                    <b className="product-result-code">{product.code}</b>
+                    <span
                       className="product-result-name"
                       title={product.name_en}
                     >
                       {product.name_en}
-                    </small>
+                    </span>
+                    {product.description ? (
+                      <small className="product-result-spec">
+                        {product.description}
+                      </small>
+                    ) : null}
+                    {product.colorOptions?.length ? (
+                      <small className="product-result-colors">
+                        颜色：{product.colorOptions.join("、")}
+                      </small>
+                    ) : null}
                   </span>
                 </button>
               ))}
