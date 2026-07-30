@@ -1,8 +1,13 @@
 import {
   exportDocument,
   latestMatchingVersion,
+  syncExportedSnapshotToFeishu,
 } from "../export/service";
-import { getDocument, promoteDocumentNumber } from "../service";
+import {
+  getDocument,
+  getDocumentFeishuSyncState,
+  promoteDocumentNumber,
+} from "../service";
 
 export type SubmitDocumentResult = {
   number: string;
@@ -19,10 +24,20 @@ async function performSubmission(id: string): Promise<SubmitDocumentResult> {
   if (!document) throw new Error("Document not found");
   const existing = latestMatchingVersion(id, document.snapshot_json);
   if (existing) {
+    // 仅当上次同步明确失败时重试；历史文档（state 为 null）
+    // 无法确认飞书侧是否已有记录，保持原行为避免重复创建。
+    const feishuSynced =
+      getDocumentFeishuSyncState(id).state === "FAILED"
+        ? await syncExportedSnapshotToFeishu(
+            id,
+            document.snapshot,
+            existing.version,
+          )
+        : true;
     return {
       number: promoted.number,
       version: existing.version,
-      feishuSynced: true,
+      feishuSynced,
       reused: true,
     };
   }

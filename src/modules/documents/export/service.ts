@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { migrate, sqlite } from "@/db/client";
 import { createPrivateStorage } from "@/lib/storage";
-import { getDocument, getDocumentFeishuOrder, setDocumentFeishuOrder } from "../service";
+import { getDocument, getDocumentFeishuOrder, setDocumentFeishuOrder, setDocumentFeishuSyncState } from "../service";
+import type { DocumentSnapshot } from "../types";
 import { validateForExport, validatePresetLinkage } from "../validation";
 import { getCompanyPresetBundle } from "@/modules/settings/company-service";
 import { renderExcel } from "./excel";
@@ -29,6 +30,22 @@ async function cleanupStaleReservations(documentId:string){
   const cutoff=new Date(Date.now()-60*60*1000).toISOString();
   const stale=sqlite.prepare("SELECT id,excel_key excelKey,pdf_key pdfKey FROM document_versions WHERE document_id=? AND status='PENDING' AND created_at<?").all(documentId,cutoff) as Reservation[];
   for(const reservation of stale)await removeReservation(reservation,cutoff);
+}
+
+export async function syncExportedSnapshotToFeishu(id:string,snapshot:DocumentSnapshot,version:number){
+  try{
+    const sync:{synced:boolean;recordId?:string;lineRecordIds?:string[]}=await syncConfiguredDocumentToFeishu(snapshot,"exported",version,getDocumentFeishuOrder(id));
+    if(sync.synced){
+      if(sync.recordId)setDocumentFeishuOrder(id,sync.recordId,sync.lineRecordIds??[]);
+      setDocumentFeishuSyncState(id,"SYNCED");
+      return true;
+    }
+    setDocumentFeishuSyncState(id,"FAILED","飞书同步未执行：订单表配置不完整");
+    return false;
+  }catch(error){
+    setDocumentFeishuSyncState(id,"FAILED",error instanceof Error?error.message:"飞书同步失败");
+    return false;
+  }
 }
 
 export async function exportDocument(id:string){
@@ -61,12 +78,7 @@ export async function exportDocument(id:string){
       sqlite.prepare("UPDATE document_versions SET status='READY' WHERE id=? AND status='PENDING'").run(exportId);
       sqlite.prepare("UPDATE documents SET status='EXPORTED',updated_at=? WHERE id=? AND status=? AND updated_at=? AND snapshot_json=?").run(now,id,d.status,d.updated_at,d.snapshot_json);
     })();
-    let feishuSynced=false;
-    try{
-      const sync:{synced:boolean;recordId?:string;lineRecordIds?:string[]}=await syncConfiguredDocumentToFeishu(d.snapshot,"exported",reservation.version,getDocumentFeishuOrder(id));
-      feishuSynced=sync.synced;
-      if(sync.synced&&sync.recordId)setDocumentFeishuOrder(id,sync.recordId,sync.lineRecordIds??[]);
-    }catch{}
+    const feishuSynced=await syncExportedSnapshotToFeishu(id,d.snapshot,reservation.version);
     return {...reservation,feishuSynced};
   }catch(e){
     await removeReservation({id:exportId,excelKey:reservation.excelKey,pdfKey:reservation.pdfKey,previewKey:reservation.previewKey});

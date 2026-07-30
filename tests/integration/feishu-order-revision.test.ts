@@ -9,8 +9,12 @@ vi.mock("@/modules/orders/sync", () => ({
 }));
 
 const { sqlite } = await import("@/db/client");
-const { saveDraft, getDocumentFeishuOrder, setDocumentFeishuOrder } =
-  await import("@/modules/documents/service");
+const {
+  saveDraft,
+  getDocumentFeishuOrder,
+  setDocumentFeishuOrder,
+  getDocumentFeishuSyncState,
+} = await import("@/modules/documents/service");
 const { exportDocument } = await import("@/modules/documents/export/service");
 
 afterAll(() => sqlite.close());
@@ -70,6 +74,10 @@ it("persists the created order id and reuses it for revision exports", async () 
     recordId: "rec-order",
     lineRecordIds: ["rec-line-1"],
   });
+  expect(getDocumentFeishuSyncState(draft.id)).toEqual({
+    state: "SYNCED",
+    error: undefined,
+  });
 
   saveDraft(
     { ...basePi(), lines: [{ ...basePi().lines[0], unitPriceMinor: 200 }] },
@@ -94,9 +102,14 @@ it("persists the created order id and reuses it for revision exports", async () 
   });
 });
 
-it("does not persist an order reference when sync is skipped or fails", async () => {
+it("records a failed sync with its error and keeps no order reference", async () => {
   syncMock.mockRejectedValueOnce(new Error("feishu down"));
   const draft = saveDraft(basePi());
-  await exportDocument(draft.id);
+  const exported = await exportDocument(draft.id);
+  expect(exported.feishuSynced).toBe(false);
   expect(getDocumentFeishuOrder(draft.id)).toBeUndefined();
+  expect(getDocumentFeishuSyncState(draft.id)).toEqual({
+    state: "FAILED",
+    error: "feishu down",
+  });
 });

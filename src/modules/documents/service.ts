@@ -36,5 +36,14 @@ export function getDocumentFeishuOrder(id:string){
   const row=sqlite.prepare("SELECT feishu_order_record_id recordId,feishu_order_line_ids lineIds FROM documents WHERE id=?").get(id) as {recordId:string|null;lineIds:string|null}|undefined;
   return row?.recordId?{recordId:row.recordId,lineRecordIds:row.lineIds?JSON.parse(row.lineIds) as string[]:[]}:undefined;
 }
+export function setDocumentFeishuSyncState(id:string,state:"SYNCED"|"FAILED",error?:string){
+  migrate();
+  sqlite.prepare("UPDATE documents SET feishu_sync_state=?,feishu_sync_error=? WHERE id=?").run(state,error??null,id);
+}
+export function getDocumentFeishuSyncState(id:string){
+  migrate();
+  const row=sqlite.prepare("SELECT feishu_sync_state state,feishu_sync_error error FROM documents WHERE id=?").get(id) as {state:"SYNCED"|"FAILED"|null;error:string|null}|undefined;
+  return {state:row?.state??null,error:row?.error??undefined};
+}
 export function listDocuments(query=""){ migrate(); return sqlite.prepare("SELECT id,number,type,status,buyer_company,currency,total_minor,updated_at FROM documents WHERE number LIKE ? OR buyer_company LIKE ? ORDER BY updated_at DESC").all(`%${query}%`,`%${query}%`); }
 export function copyDocument(id:string){const current=getDocument(id);if(!current)throw new Error("Document not found");const {number:_,totals:__,...input}=current.snapshot;return saveDraft(input);}

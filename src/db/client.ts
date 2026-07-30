@@ -45,6 +45,8 @@ export function migrate() {
   addColumn("tenants","default_product_source_id","TEXT");
   addColumn("documents","feishu_order_record_id","TEXT");
   addColumn("documents","feishu_order_line_ids","TEXT");
+  addColumn("documents","feishu_sync_state","TEXT");
+  addColumn("documents","feishu_sync_error","TEXT");
   sqlite.transaction(()=>{
     let profile=sqlite.prepare("SELECT id FROM company_profiles ORDER BY created_at LIMIT 1").get() as {id:string}|undefined;
     const legacy=sqlite.prepare("SELECT * FROM company_settings LIMIT 1").get() as any;
