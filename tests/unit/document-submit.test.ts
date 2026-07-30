@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   getDocument: vi.fn(),
   promote: vi.fn(),
   getFeishuSyncState: vi.fn(),
+  collectExportIssues: vi.fn(),
   exportDocument: vi.fn(),
   latestMatchingVersion: vi.fn(),
   syncExportedSnapshot: vi.fn(),
@@ -15,6 +16,7 @@ vi.mock("@/modules/documents/service", () => ({
   getDocumentFeishuSyncState: mocks.getFeishuSyncState,
 }));
 vi.mock("@/modules/documents/export/service", () => ({
+  collectExportIssues: mocks.collectExportIssues,
   exportDocument: mocks.exportDocument,
   latestMatchingVersion: mocks.latestMatchingVersion,
   syncExportedSnapshotToFeishu: mocks.syncExportedSnapshot,
@@ -31,6 +33,7 @@ beforeEach(() => {
     snapshot: { number: "PI-20260729-0001" },
   });
   mocks.getFeishuSyncState.mockReturnValue({ state: "SYNCED" });
+  mocks.collectExportIssues.mockReturnValue([]);
   mocks.latestMatchingVersion.mockReturnValue(undefined);
   mocks.exportDocument.mockResolvedValue({
     version: 1,
@@ -126,6 +129,20 @@ it("keeps legacy documents without a recorded sync state on the old path", async
     reused: true,
   });
   expect(mocks.syncExportedSnapshot).not.toHaveBeenCalled();
+});
+
+it("does not promote the formal number when validation fails", async () => {
+  mocks.collectExportIssues.mockReturnValue([
+    { field: "buyer.company", message: "客户公司名称必填" },
+  ]);
+  const { submitDocument } = await import("@/modules/documents/submit/service");
+
+  await expect(submitDocument("d-invalid")).rejects.toMatchObject({
+    message: "Document is incomplete",
+    issues: [{ field: "buyer.company", message: "客户公司名称必填" }],
+  });
+  expect(mocks.promote).not.toHaveBeenCalled();
+  expect(mocks.exportDocument).not.toHaveBeenCalled();
 });
 
 it("coalesces simultaneous confirmation requests", async () => {

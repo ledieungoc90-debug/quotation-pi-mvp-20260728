@@ -1,4 +1,5 @@
 import {
+  collectExportIssues,
   exportDocument,
   latestMatchingVersion,
   syncExportedSnapshotToFeishu,
@@ -19,6 +20,12 @@ export type SubmitDocumentResult = {
 const submissions = new Map<string, Promise<SubmitDocumentResult>>();
 
 async function performSubmission(id: string): Promise<SubmitDocumentResult> {
+  const current = getDocument(id);
+  if (!current) throw new Error("Document not found");
+  // 先校验快照再升号：校验失败不消耗正式 PI 编号。
+  const issues = collectExportIssues(current.snapshot);
+  if (issues.length)
+    throw Object.assign(new Error("Document is incomplete"), { issues });
   const promoted = promoteDocumentNumber(id);
   const document = getDocument(id);
   if (!document) throw new Error("Document not found");

@@ -48,13 +48,18 @@ export async function syncExportedSnapshotToFeishu(id:string,snapshot:DocumentSn
   }
 }
 
+export function collectExportIssues(snapshot:DocumentSnapshot){
+  const issues=validateForExport(snapshot);
+  if(snapshot.sourceCompanyId){try{issues.push(...validatePresetLinkage(snapshot,getCompanyPresetBundle(snapshot.sourceCompanyId)))}catch{issues.push({field:"seller",message:"所选公司主体不存在"})}}
+  return issues;
+}
+
 export async function exportDocument(id:string){
   migrate();
   await cleanupStaleReservations(id);
   const d=getDocument(id);
   if(!d)throw new Error("Document not found");
-  const issues=validateForExport(d.snapshot);
-  if(d.snapshot.sourceCompanyId){try{issues.push(...validatePresetLinkage(d.snapshot,getCompanyPresetBundle(d.snapshot.sourceCompanyId)))}catch{issues.push({field:"seller",message:"所选公司主体不存在"})}}
+  const issues=collectExportIssues(d.snapshot);
   if(issues.length)throw Object.assign(new Error("Document is incomplete"),{issues});
 
   const [excel,pdf]=await Promise.all([renderExcel(d.snapshot),renderPdf(d.snapshot)]);
