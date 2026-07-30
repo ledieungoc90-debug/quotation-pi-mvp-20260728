@@ -378,3 +378,150 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 }
 .draft-preview-page{max-width:1100px;margin:0 auto;padding:32px 24px 64px}.draft-preview-header{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:24px}.draft-submit{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.draft-preview-page .document-preview-image-link{display:block;max-width:893px;margin:0 auto}
 @media (max-width:760px){.draft-preview-header{align-items:flex-start;flex-direction:column}.draft-preview-page{padding:20px 12px 40px}}
+
+/* Airtable-inspired operational design system. DESIGN.md is authoritative. */
+:root {
+  --ui-canvas: #f5f7f9;
+  --ui-surface: #ffffff;
+  --ui-surface-soft: #f8fafc;
+  --ui-surface-hover: #f0f4f6;
+  --ui-ink: #181d26;
+  --ui-body: #333840;
+  --ui-muted: #667085;
+  --ui-hairline: #dde2e7;
+  --ui-border-strong: #98a2b3;
+  --ui-brand: #17324d;
+  --ui-brand-hover: #214563;
+  --ui-primary: #087f6b;
+  --ui-primary-hover: #066a5a;
+  --ui-primary-soft: #e7f4f1;
+  --ui-link: #175cd3;
+  --ui-success: #067647;
+  --ui-success-soft: #ecfdf3;
+  --ui-warning: #93370d;
+  --ui-warning-soft: #fff6e0;
+  --ui-danger: #b42318;
+  --ui-danger-soft: #fef3f2;
+  --ui-focus: rgb(8 127 107 / 24%);
+  --ui-radius-xs: 4px;
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 10px;
+  --ui-radius-lg: 14px;
+
+  --workspace-primary: var(--ui-brand);
+  --workspace-accent: var(--ui-primary);
+  --workspace-bg: var(--ui-canvas);
+  --workspace-surface: var(--ui-surface);
+  --workspace-text: var(--ui-ink);
+  --workspace-muted: var(--ui-muted);
+  --workspace-border: var(--ui-hairline);
+  --workspace-danger: var(--ui-danger);
+  --workspace-radius: var(--ui-radius-lg);
+  --workspace-focus: 0 0 0 3px var(--ui-focus);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  color: var(--ui-ink);
+  background: var(--ui-canvas);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+a {
+  color: var(--ui-link);
+  text-underline-offset: 3px;
+}
+
+button,
+.button-link,
+input,
+select,
+textarea {
+  min-height: 44px;
+}
+
+button,
+.button-link {
+  border-radius: var(--ui-radius-md);
+  font-weight: 650;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+button {
+  background: var(--ui-primary);
+}
+
+button:hover:not(:disabled) {
+  background: var(--ui-primary-hover);
+}
+
+input,
+select,
+textarea {
+  border-color: var(--ui-hairline);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--ui-border-strong);
+}
+
+label {
+  color: var(--ui-body);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--ui-focus);
+}
+
+.panel,
+.card,
+.catalog-card {
+  border-color: var(--ui-hairline);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 4%);
+}
+
+.warning {
+  color: var(--ui-warning);
+  background: var(--ui-warning-soft);
+}
+
+.success {
+  color: var(--ui-success);
+  background: var(--ui-success-soft);
+}
+
+.error {
+  color: var(--ui-danger);
+}
+
+@media (max-width: 767px) {
+  .workspace-main {
+    padding: 16px;
+  }
+
+  .settings-grid,
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
