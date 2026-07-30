@@ -38,10 +38,14 @@ type SyncOptions = {
     tableId: string,
     fields: Record<string, unknown>,
   ): Promise<{ record_id: string }>;
+  deleteRecord?(tableId: string, recordId: string): Promise<void>;
+  existingOrder?: { recordId: string; lineRecordIds?: string[] };
   state: "draft" | "exported";
   version?: number;
   now: number;
 };
+
+export type FeishuOrderRef = NonNullable<SyncOptions["existingOrder"]>;
 
 function compactFields(fields: Record<string, unknown>) {
   return Object.fromEntries(
@@ -85,8 +89,7 @@ export async function syncDocumentToFeishu(
     return { synced: false as const };
   }
 
-  const created = await options.createRecord(
-    options.orderTableId,
+  const orderFields = (isCreate: boolean) =>
     compactFields({
       PI编号: snapshot.number,
       客户名称: snapshot.buyer?.company,
@@ -103,7 +106,7 @@ export async function syncDocumentToFeishu(
       下单日期: snapshot.date
         ? Date.parse(`${snapshot.date}T00:00:00Z`)
         : undefined,
-      订单状态: "待确认",
+      ...(isCreate ? { 订单状态: "待确认" } : {}),
       选择产品SKU: [
         ...new Set(
           (snapshot.lines ?? [])
@@ -111,16 +114,17 @@ export async function syncDocumentToFeishu(
             .filter((id): id is string => Boolean(id)),
         ),
       ],
-    }),
-  );
-  const lineRecordIds: string[] = [];
-  if (options.orderLineTableId) {
+    });
+
+  const createLines = async (orderRecordId: string) => {
+    const lineRecordIds: string[] = [];
+    if (!options.orderLineTableId) return lineRecordIds;
     for (const [index, line] of (snapshot.lines ?? []).entries()) {
-      const lineRecord = await options.createRecord(
+      const lineRecord = await options.createRecord!(
         options.orderLineTableId,
         compactFields({
           明细编号: `${snapshot.number}-${String(index + 1).padStart(2, "0")}`,
-          关联订单: [created.record_id],
+          关联订单: [orderRecordId],
           选择目录SKU: line.sourceRecordId
             ? [line.sourceRecordId]
             : undefined,
@@ -137,7 +141,34 @@ export async function syncDocumentToFeishu(
       );
       lineRecordIds.push(lineRecord.record_id);
     }
+    return lineRecordIds;
+  };
+
+  const existing = options.existingOrder;
+  if (existing) {
+    await options.updateRecord(
+      options.orderTableId,
+      existing.recordId,
+      orderFields(false),
+    );
+    if (options.orderLineTableId && options.deleteRecord) {
+      for (const lineRecordId of existing.lineRecordIds ?? []) {
+        await options.deleteRecord(options.orderLineTableId, lineRecordId);
+      }
+    }
+    const lineRecordIds = await createLines(existing.recordId);
+    return {
+      synced: true as const,
+      recordId: existing.recordId,
+      ...(lineRecordIds.length ? { lineRecordIds } : {}),
+    };
   }
+
+  const created = await options.createRecord(
+    options.orderTableId,
+    orderFields(true),
+  );
+  const lineRecordIds = await createLines(created.record_id);
   return {
     synced: true as const,
     recordId: created.record_id,
@@ -149,6 +180,7 @@ export async function syncConfiguredDocumentToFeishu(
   snapshot: LinkedDocument,
   state: "draft" | "exported",
   version?: number,
+  existingOrder?: FeishuOrderRef,
 ) {
   if (!snapshot.feishu?.procurementRecordId && state !== "exported") {
     return { synced: false as const };
@@ -161,6 +193,8 @@ export async function syncConfiguredDocumentToFeishu(
     orderLineTableId: config.FEISHU_ORDER_LINE_TABLE_ID,
     updateRecord: client.updateRecord,
     createRecord: client.createRecord,
+    deleteRecord: client.deleteRecord,
+    existingOrder,
     state,
     version,
     now: Date.now(),

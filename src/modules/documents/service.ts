@@ -27,5 +27,14 @@ export function promoteDocumentNumber(id:string){
     return {number,snapshot:promotedSnapshot,promoted:true};
   })();
 }
+export function setDocumentFeishuOrder(id:string,recordId:string,lineRecordIds:string[]){
+  migrate();
+  sqlite.prepare("UPDATE documents SET feishu_order_record_id=?,feishu_order_line_ids=? WHERE id=?").run(recordId,JSON.stringify(lineRecordIds),id);
+}
+export function getDocumentFeishuOrder(id:string){
+  migrate();
+  const row=sqlite.prepare("SELECT feishu_order_record_id recordId,feishu_order_line_ids lineIds FROM documents WHERE id=?").get(id) as {recordId:string|null;lineIds:string|null}|undefined;
+  return row?.recordId?{recordId:row.recordId,lineRecordIds:row.lineIds?JSON.parse(row.lineIds) as string[]:[]}:undefined;
+}
 export function listDocuments(query=""){ migrate(); return sqlite.prepare("SELECT id,number,type,status,buyer_company,currency,total_minor,updated_at FROM documents WHERE number LIKE ? OR buyer_company LIKE ? ORDER BY updated_at DESC").all(`%${query}%`,`%${query}%`); }
 export function copyDocument(id:string){const current=getDocument(id);if(!current)throw new Error("Document not found");const {number:_,totals:__,...input}=current.snapshot;return saveDraft(input);}

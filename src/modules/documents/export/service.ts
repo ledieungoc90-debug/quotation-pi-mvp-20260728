@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { migrate, sqlite } from "@/db/client";
 import { createPrivateStorage } from "@/lib/storage";
-import { getDocument } from "../service";
+import { getDocument, getDocumentFeishuOrder, setDocumentFeishuOrder } from "../service";
 import { validateForExport, validatePresetLinkage } from "../validation";
 import { getCompanyPresetBundle } from "@/modules/settings/company-service";
 import { renderExcel } from "./excel";
@@ -62,7 +62,11 @@ export async function exportDocument(id:string){
       sqlite.prepare("UPDATE documents SET status='EXPORTED',updated_at=? WHERE id=? AND status=? AND updated_at=? AND snapshot_json=?").run(now,id,d.status,d.updated_at,d.snapshot_json);
     })();
     let feishuSynced=false;
-    try{feishuSynced=(await syncConfiguredDocumentToFeishu(d.snapshot,"exported",reservation.version)).synced;}catch{}
+    try{
+      const sync:{synced:boolean;recordId?:string;lineRecordIds?:string[]}=await syncConfiguredDocumentToFeishu(d.snapshot,"exported",reservation.version,getDocumentFeishuOrder(id));
+      feishuSynced=sync.synced;
+      if(sync.synced&&sync.recordId)setDocumentFeishuOrder(id,sync.recordId,sync.lineRecordIds??[]);
+    }catch{}
     return {...reservation,feishuSynced};
   }catch(e){
     await removeReservation({id:exportId,excelKey:reservation.excelKey,pdfKey:reservation.pdfKey,previewKey:reservation.previewKey});
