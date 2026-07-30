@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DocumentEditor } from "@/components/document/document-editor";
+import { WorkspaceRouteShell } from "@/components/workspace/workspace-route-shell";
 import { searchCustomers } from "@/modules/customers/service";
 import { getDocument } from "@/modules/documents/service";
 import { loadProductSourceContext } from "@/modules/product-sources/context";
@@ -39,11 +40,13 @@ export default async function Edit({
   );
 
   return (
-    <main className="app-page">
-      <header>
-        <Link href={`/documents/${id}`}>← 返回单据</Link>
-        <h1>编辑 {document.number}</h1>
-      </header>
+    <WorkspaceRouteShell
+      eyebrow="报价与 PI"
+      title={`编辑 ${document.number}`}
+      status="编辑中"
+    >
+    <section className="workspace-route-page app-page">
+      <Link className="route-back-link" href={`/documents/${id}`}>← 返回单据</Link>
       <DocumentEditor
         documentId={id}
         initial={document.snapshot}
@@ -56,6 +59,7 @@ export default async function Edit({
         preferredCompanyId={sourceCompanyId ?? getPreferredCompany()?.id}
         customers={searchCustomers("") as any}
       />
-    </main>
+    </section>
+    </WorkspaceRouteShell>
   );
 }

@@ -68,7 +68,9 @@ for (const width of [768, 1024]) {
     await page.reload();
     await expect(page.getByLabel("开票/报价公司")).toHaveValue(panvetorId!);
     await page.getByLabel("单据类型").selectOption("PI");
-    await expect(page.getByText("公司资料待完善")).toBeVisible();
+    await expect(page.getByText("公司资料待完善")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "保存草稿" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "预览 PI" })).toBeEnabled();
     await page.reload();
     await expect(page.locator(".workspace-header").getByLabel("当前公司")).toHaveValue(panvetorId!);
   });
@@ -137,16 +139,26 @@ test("selected product and long content stay within the mobile viewport", async 
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/");
   await page.getByRole("button", { name: "从产品库选择" }).click();
-  await page.getByRole("textbox", { name: "搜索产品" }).fill("A-001");
-  await page.getByRole("button", { name: /A-001/ }).click();
-  await page.getByLabel("产品名称", { exact:true }).fill("Very long product description ".repeat(12));
+  const dialog = page.getByRole("dialog", { name: "选择产品" });
+  await dialog
+    .getByLabel("产品信息来源")
+    .selectOption({ label: "本地产品库" });
+  await dialog.locator(".product-result").first().click();
+  await page.getByLabel("产品简称", { exact:true }).fill("Very long product description ".repeat(12));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-for (const route of ["/documents", "/settings", "/settings/products"]) {
-  test(`legacy route ${route} does not overflow`, async ({ page }) => {
+for (const route of [
+  "/documents",
+  "/orders",
+  "/settings",
+  "/settings/products",
+  "/settings/companies",
+]) {
+  test(`workspace route ${route} uses the shared shell without overflow`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 900 });
     await page.goto(route);
+    await expect(page.locator(".workspace-shell")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 }

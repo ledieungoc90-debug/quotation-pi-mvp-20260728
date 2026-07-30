@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DocumentEditor } from "@/components/document/document-editor";
+import { WorkspaceRouteShell } from "@/components/workspace/workspace-route-shell";
 import { searchCustomers } from "@/modules/customers/service";
 import {
   getFeishuWorkOrder,
@@ -29,17 +30,18 @@ export default async function NewDocument({
   const initial = workOrderToDocumentInitial(workOrder);
   const companyId = preferred?.id;
   const productContext = await loadProductSourceContext(companyId);
+  const title = workOrder
+    ? `制作 PI · ${workOrder.piNumber || "待生成"}`
+    : "新建单据";
 
   return (
-    <main className="app-page">
-      <header>
-        <Link href="/">← 首页</Link>
-        <h1>
-          {workOrder
-            ? `制作 PI · ${workOrder.piNumber || "待生成"}`
-            : "新建单据"}
-        </h1>
-      </header>
+    <WorkspaceRouteShell
+      eyebrow={workOrder ? "来自采购跟进" : "报价与 PI"}
+      title={title}
+      status="编辑中"
+    >
+    <section className="workspace-route-page app-page">
+      <Link className="route-back-link" href="/">← 返回首页工作台</Link>
       <DocumentEditor
         initial={initial}
         products={productContext.products as any}
@@ -53,6 +55,7 @@ export default async function NewDocument({
         preferredCompanyId={preferred?.id}
         customers={searchCustomers("") as any}
       />
-    </main>
+    </section>
+    </WorkspaceRouteShell>
   );
 }

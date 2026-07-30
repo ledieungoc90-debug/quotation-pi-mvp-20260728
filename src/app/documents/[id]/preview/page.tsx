@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SubmitPiButton } from "@/components/document/submit-pi-button";
+import { WorkspaceRouteShell } from "@/components/workspace/workspace-route-shell";
 import { formatMoney } from "@/lib/money";
 import { getDocument } from "@/modules/documents/service";
 
@@ -17,10 +18,15 @@ export default async function DraftPreviewPage({
   if (!document || document.snapshot.type !== "PI") notFound();
 
   return (
-    <main className="draft-preview-page">
+    <WorkspaceRouteShell
+      eyebrow="正式提交前确认"
+      title="PI 预览"
+      status="草稿预览"
+    >
+    <section className="workspace-route-page draft-preview-page">
       <div className="draft-preview-header">
         <div>
-          <p className="document-status">草稿预览，不占用正式 PI 编号</p>
+          <p className="document-status status-badge status-warning">草稿预览，不占用正式 PI 编号</p>
           <h1>PI 预览</h1>
           <p>
             客户：{document.snapshot.buyer.company} · 总金额：
@@ -29,11 +35,11 @@ export default async function DraftPreviewPage({
           </p>
         </div>
         <div className="document-detail-actions">
-          <Link className="button-link" href={`/documents/${id}/edit`}>
+          <Link className="button-link button-secondary" href={`/documents/${id}/edit`}>
             返回修改
           </Link>
           <a
-            className="button-link"
+            className="button-link button-secondary"
             href={`/documents/${id}/preview/pdf`}
             target="_blank"
             rel="noreferrer"
@@ -61,6 +67,7 @@ export default async function DraftPreviewPage({
           unoptimized
         />
       </a>
-    </main>
+    </section>
+    </WorkspaceRouteShell>
   );
 }

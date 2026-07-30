@@ -22,6 +22,25 @@ vi.mock("@/components/document/export-button", () => ({
 vi.mock("@/app/documents/actions", () => ({
   copyDocumentAction: vi.fn(),
 }));
+vi.mock("@/components/workspace/workspace-route-shell", () => ({
+  WorkspaceRouteShell: ({
+    children,
+    title,
+    status,
+  }: {
+    children: React.ReactNode;
+    title: string;
+    status: string;
+  }) => (
+    <div
+      data-testid="workspace-route-shell"
+      data-title={title}
+      data-status={status}
+    >
+      {children}
+    </div>
+  ),
+}));
 
 afterEach(cleanup);
 
@@ -49,9 +68,13 @@ describe("document detail page", () => {
 
     render(await DocumentPage({ params: Promise.resolve({ id: "d1" }) }));
 
+    expect(
+      screen.getByTestId("workspace-route-shell").getAttribute("data-title"),
+    ).toBe("PI-20260729-0001");
     expect(screen.getByRole("link", { name: "编辑 PI" }).getAttribute("href")).toBe(
       "/documents/d1/edit",
     );
+    expect(screen.getByText("已导出").className).toContain("status-badge");
     expect(screen.getByTitle("PI PDF 第一页预览")).toBeTruthy();
     expect(screen.queryByTitle("PI PDF 预览")).toBeNull();
   });

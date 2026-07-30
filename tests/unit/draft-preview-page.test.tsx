@@ -18,6 +18,25 @@ vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/components/document/submit-pi-button", () => ({
   SubmitPiButton: () => <button>确认提交并生成正式 PI</button>,
 }));
+vi.mock("@/components/workspace/workspace-route-shell", () => ({
+  WorkspaceRouteShell: ({
+    children,
+    title,
+    status,
+  }: {
+    children: React.ReactNode;
+    title: string;
+    status: string;
+  }) => (
+    <div
+      data-testid="workspace-route-shell"
+      data-title={title}
+      data-status={status}
+    >
+      {children}
+    </div>
+  ),
+}));
 
 afterEach(cleanup);
 
@@ -27,7 +46,13 @@ it("shows the PDF-identical draft preview and confirmation controls", async () =
   );
   render(await DraftPreviewPage({ params: Promise.resolve({ id: "d1" }) }));
 
+  expect(
+    screen.getByTestId("workspace-route-shell").getAttribute("data-title"),
+  ).toBe("PI 预览");
   expect(screen.getByRole("heading", { name: "PI 预览" })).toBeTruthy();
+  expect(screen.getByText("草稿预览，不占用正式 PI 编号").className).toContain(
+    "status-warning",
+  );
   expect(screen.getByTitle("PI 草稿预览").getAttribute("src")).toBe(
     "/documents/d1/preview/image",
   );
