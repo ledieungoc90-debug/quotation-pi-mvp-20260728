@@ -275,4 +275,3 @@ When modifying a page:
 5. Add interaction or rendering tests when markup/semantics change.
 6. Verify at desktop, tablet, and `375px` mobile widths.
 7. Run the repository verification script before completion.
-

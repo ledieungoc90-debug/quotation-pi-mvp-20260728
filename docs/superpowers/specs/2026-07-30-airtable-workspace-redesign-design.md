@@ -1,6 +1,7 @@
 # Airtable-inspired workspace redesign
 
-Date: 2026-07-30  
+Date: 2026-07-30
+
 Status: awaiting user review
 
 ## Objective
@@ -161,4 +162,3 @@ Check at desktop, tablet, and `375px` mobile widths:
 - No dark mode in this iteration.
 - No broad component-library migration.
 - No production deployment without a separate explicit approval.
-
