@@ -29,4 +29,18 @@ describe("workspace design system", () => {
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(css).toContain("@media (max-width: 767px)");
   });
+
+  it("defines operational editor and preview surfaces", () => {
+    for (const selector of [
+      ".editor-form > .panel",
+      ".line-edit",
+      ".product-picker-backdrop",
+      ".document-sheet",
+      ".document-preview-image-link",
+      ".data-table",
+    ]) {
+      expect(css).toContain(selector);
+    }
+    expect(css).toContain("font-variant-numeric: tabular-nums");
+  });
 });

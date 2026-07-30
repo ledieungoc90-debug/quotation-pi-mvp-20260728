@@ -192,6 +192,26 @@ test("exported document PDF detail remains usable on a narrow screen", async ({
   ).toBe(true);
 });
 
+test("desktop exposes one primary PI action and a paper-like preview", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByLabel("单据类型").selectOption("PI");
+  await expect(page.getByRole("button", { name: "预览 PI" })).toHaveCSS(
+    "background-color",
+    "rgb(8, 127, 107)",
+  );
+  await expect(page.getByRole("button", { name: "保存草稿" })).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+  await expect(page.locator(".document-sheet")).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
+});
+
 test("workspace honors reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
