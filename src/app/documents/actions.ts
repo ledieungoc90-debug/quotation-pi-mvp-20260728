@@ -2,15 +2,20 @@
 import { redirect } from "next/navigation";
 import { upsertCustomer } from "@/modules/customers/service";
 import { copyDocument, saveDraft } from "@/modules/documents/service";
-import type { DocumentSnapshot } from "@/modules/documents/types";
+import { parseDraftPayload } from "@/modules/documents/payload-schema";
+import { DEFAULT_TENANT_ID } from "@/modules/product-sources/bootstrap";
+import { listProductSources } from "@/modules/product-sources/repository";
 import { setLastUsedCompany } from "@/modules/settings/company-service";
 import { getSaveErrorMessage } from "@/modules/documents/save-error-message";
 
 export async function saveDraftAction(form:FormData){
   try{
-    const payload=JSON.parse(String(form.get("payload"))) as Omit<DocumentSnapshot,"number"|"totals">;
-    upsertCustomer(payload.buyer);
     const id=String(form.get("documentId")??"")||undefined;
+    const payload=parseDraftPayload(JSON.parse(String(form.get("payload"))),{
+      isNew:!id,
+      allowedSourceIds:new Set(listProductSources(DEFAULT_TENANT_ID).map(source=>source.id)),
+    });
+    upsertCustomer(payload.buyer);
     const baseUpdatedAt=String(form.get("baseUpdatedAt")??"")||undefined;
     const saved=saveDraft(payload,id,baseUpdatedAt);
     if(payload.sourceCompanyId)setLastUsedCompany(payload.sourceCompanyId);
