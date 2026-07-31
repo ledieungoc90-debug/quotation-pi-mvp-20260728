@@ -51,3 +51,17 @@ it("isolates payment and bank presets by company", async () => {
   expect(service.getCompanyPresetBundle(alpha).banks.map((item:any)=>item.id)).toEqual([alphaBank]);
   expect(service.getCompanyPresetBundle(beta).payments.map((item:any)=>item.id)).toEqual([betaPayment]);
 });
+
+it("stores a per-company default product source and rejects unavailable ones", async () => {
+  const service = await import("@/modules/settings/company-service");
+  const { bootstrapDefaultProductSources, FEISHU_SOURCE_ID } = await import(
+    "@/modules/product-sources/bootstrap"
+  );
+  bootstrapDefaultProductSources();
+  const company = service.saveCompanyProfile({ internalName:"Source Co", company:"Source Co Ltd.", address:"C", contact:"", phone:"3", email:"" });
+  service.setCompanyDefaults(company,{productSourceId:FEISHU_SOURCE_ID});
+  expect(service.getCompanyProfile(company)?.default_product_source_id).toBe(FEISHU_SOURCE_ID);
+  expect(()=>service.setCompanyDefaults(company,{productSourceId:"source-missing"})).toThrow("默认产品库不可用");
+  service.setCompanyDefaults(company,{productSourceId:null});
+  expect(service.getCompanyProfile(company)?.default_product_source_id).toBeNull();
+});
