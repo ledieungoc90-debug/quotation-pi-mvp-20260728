@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  aggregateFeishuCatalogProducts,
   mapFeishuProductRecord,
   toProductOption,
 } from "@/modules/products/feishu-catalog";
@@ -116,5 +117,88 @@ describe("mapFeishuProductRecord", () => {
         fields: { 产品ID: "C01" },
       }),
     ).toThrow("规格SKU ID");
+  });
+});
+
+describe("aggregateFeishuCatalogProducts", () => {
+  const record = (
+    recordId: string,
+    fields: Record<string, unknown>,
+  ) => mapFeishuProductRecord({ record_id: recordId, fields });
+
+  it("collapses spec SKUs into one main SKU per 产品ID", () => {
+    const merged = aggregateFeishuCatalogProducts([
+      record("rec-1", {
+        产品ID: "C01",
+        "规格SKU ID": "C01-380-30X30",
+        产品简称: "汽车毛巾",
+        英文名称: "Car Towel",
+        材质: "超细纤维",
+        GSM: "380",
+        尺寸: "30X30",
+        颜色: "灰色",
+      }),
+      record("rec-2", {
+        产品ID: "C01",
+        "规格SKU ID": "C01-500-40X40",
+        产品简称: "汽车毛巾",
+        材质: "超细纤维",
+        GSM: "500",
+        尺寸: "40X40",
+        颜色: "蓝色 / Red",
+      }),
+      record("rec-3", {
+        产品ID: "C02",
+        "规格SKU ID": "C02-300",
+        产品简称: "洗车手套",
+      }),
+    ]);
+
+    expect(merged).toHaveLength(2);
+    const main = merged[0];
+    expect(main.code).toBe("C01");
+    expect(main.id).toBe("rec-1");
+    expect(main.shortName).toBe("汽车毛巾");
+    // 组内一致的属性保留，规格差异（GSM/尺寸）置空待手动填写
+    expect(main.material).toBe("超细纤维");
+    expect(main.gsm).toBe("");
+    expect(main.size).toBe("");
+    expect(main.description).not.toContain("GSM");
+    expect(main.description).not.toContain("尺寸");
+    expect(main.description).toContain("材质：超细纤维");
+    // 颜色合并为全组选项
+    expect(toProductOption(main).colorOptions).toEqual([
+      "灰色",
+      "蓝色",
+      "Red",
+    ]);
+    expect(merged[1].code).toBe("C02");
+  });
+
+  it("keeps spec-SKU search terms working after aggregation", () => {
+    const merged = aggregateFeishuCatalogProducts([
+      record("rec-1", {
+        产品ID: "C01",
+        "规格SKU ID": "C01-380-30X30",
+        产品简称: "汽车毛巾",
+      }),
+      record("rec-2", {
+        产品ID: "C01",
+        "规格SKU ID": "C01-500-40X40",
+        产品简称: "汽车毛巾",
+      }),
+    ]);
+    expect(merged).toHaveLength(1);
+    expect(merged[0].searchText).toContain("c01-500-40x40");
+  });
+
+  it("keeps records without 产品ID as-is", () => {
+    const merged = aggregateFeishuCatalogProducts([
+      record("rec-solo", {
+        "规格SKU ID": "MISC-01",
+        产品简称: "杂项",
+      }),
+    ]);
+    expect(merged[0].code).toBe("MISC-01");
   });
 });

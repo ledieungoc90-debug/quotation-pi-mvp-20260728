@@ -13,18 +13,24 @@ export function WorkspaceToolbar({
 }) {
   return (
     <div className="toolbar">
-      <label>
-        单据类型
-        <select
-          value={type}
-          onChange={(event) =>
-            onTypeChange(event.target.value as "QUOTATION" | "PI")
-          }
-        >
-          <option value="QUOTATION">报价单</option>
-          <option value="PI">PI</option>
-        </select>
-      </label>
+      <div className="toolbar-type" role="group" aria-label="单据类型">
+        {(
+          [
+            ["PI", "PI"],
+            ["QUOTATION", "报价单"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className="document-type-button"
+            aria-pressed={type === value}
+            onClick={() => onTypeChange(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <button
         className="button-secondary"
         type="submit"
