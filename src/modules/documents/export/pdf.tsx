@@ -3,6 +3,7 @@ import { Document, Font, Image as PdfImage, Page, StyleSheet, Text, View, render
 import { resolve } from "node:path";
 import { formatMoney } from "@/lib/money";
 import type { DocumentSnapshot } from "../types";
+import { formatLineSpecs } from "../line-specs";
 import { readConfiguredExportImage } from "./image-reader";
 
 const pdfFontPath=resolve(/* turbopackIgnore: true */ process.cwd(),"public/fonts/NotoSansSC-Pdf.ttf");
@@ -17,7 +18,7 @@ export async function renderPdf(snapshot: DocumentSnapshot) {
   const rows = snapshot.lines.map((line, index) => React.createElement(View, { style: styles.row, key: index },
     React.createElement(View, { style: styles.imageCell }, images[index] ? React.createElement(PdfImage, { style: styles.image, src: images[index]! }) : React.createElement(Text, null, "No image")),
     React.createElement(Text, { style: styles.cell }, String(index + 1)),
-    React.createElement(Text, { style: { ...styles.cell, flex: 3 } }, `${line.productCode} ${line.description}${line.color ? `\nColor: ${line.color}` : ""}`),
+    React.createElement(Text, { style: { ...styles.cell, flex: 3 } }, `${line.productCode} ${line.description}${formatLineSpecs(line).map((item) => `\n${item}`).join("")}`),
     React.createElement(Text, { style: styles.cell }, formatMoney(line.unitPriceMinor)),
     React.createElement(Text, { style: styles.cell }, String(line.quantity)),
     React.createElement(Text, { style: styles.cell }, formatMoney(Math.round(line.quantity * line.unitPriceMinor))),

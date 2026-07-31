@@ -13,6 +13,8 @@ export type ProductOption = {
   sourceRecordId?: string;
   sourceName?: string;
   colorOptions?: string[];
+  sizeOptions?: string[];
+  gsmOptions?: string[];
   searchAliases?: string[];
 };
 
@@ -29,6 +31,11 @@ export type EditableLine = {
   sourceName?: string;
   color?: string;
   colorOptions?: string[];
+  size?: string;
+  sizeOptions?: string[];
+  gsm?: string;
+  gsmOptions?: string[];
+  customization?: string;
 };
 
 export function createLineFromProduct(product: ProductOption): EditableLine {
@@ -51,6 +58,18 @@ export function createLineFromProduct(product: ProductOption): EditableLine {
       ? {
           colorOptions,
           color: colorOptions.length === 1 ? colorOptions[0] : "",
+        }
+      : {}),
+    ...(product.sizeOptions?.length
+      ? {
+          sizeOptions: product.sizeOptions,
+          size: product.sizeOptions.length === 1 ? product.sizeOptions[0] : "",
+        }
+      : {}),
+    ...(product.gsmOptions?.length
+      ? {
+          gsmOptions: product.gsmOptions,
+          gsm: product.gsmOptions.length === 1 ? product.gsmOptions[0] : "",
         }
       : {}),
   };

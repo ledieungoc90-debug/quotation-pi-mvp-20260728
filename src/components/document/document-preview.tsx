@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { formatMoney, parseMoney } from "@/lib/money";
+import { formatLineSpecs } from "@/modules/documents/line-specs";
 import { PreviewImageEditor } from "./preview-image-editor";
 
 function InlineInput({ label, value, onChange, type = "text", className = "" }: {
@@ -100,11 +101,11 @@ export function DocumentPreview(props: { [key: string]: any }) {
                 <td>
                   <InlineInput label={`预览产品代码 ${index + 1}`} value={line.productCode ?? ""} onChange={(value) => onLineChange(index, { ...line, productCode: value })} />
                   <InlineArea label={`预览产品简称 ${index + 1}`} value={line.description ?? ""} onChange={(value) => onLineChange(index, { ...line, description: value })} />
-                  {line.color ? (
-                    <small className="preview-product-color">
-                      Color: {line.color}
+                  {formatLineSpecs(line).map((item) => (
+                    <small key={item} className="preview-product-color">
+                      {item}
                     </small>
-                  ) : null}
+                  ))}
                 </td>
                 <td><InlineInput label={`预览单价 ${index + 1}`} value={line.price ?? ""} onChange={(value) => onLineChange(index, { ...line, price: value })} /></td>
                 <td><InlineInput label={`预览数量 ${index + 1}`} type="number" value={line.quantity ?? ""} onChange={(value) => onLineChange(index, { ...line, quantity: value })} /></td>

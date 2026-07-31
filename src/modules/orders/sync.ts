@@ -1,4 +1,5 @@
 import { createFeishuClient, parseFeishuEnv } from "@/lib/feishu";
+import { formatLineSpecs } from "@/modules/documents/line-specs";
 
 type LinkedDocument = {
   number: string;
@@ -20,6 +21,9 @@ type LinkedDocument = {
     unit: string;
     unitPriceMinor: number;
     color?: string;
+    size?: string;
+    gsm?: string;
+    customization?: string;
     sourceRecordId?: string;
   }>;
   feishu?: { procurementRecordId: string };
@@ -130,7 +134,10 @@ export async function syncDocumentToFeishu(
             : undefined,
           SKU编号: line.productCode,
           产品简称: line.description,
-          产品描述: line.description,
+          产品描述: [
+            line.description,
+            ...formatLineSpecs({ ...line, color: undefined }),
+          ].join("\n"),
           颜色: line.color,
           销售数量: line.quantity,
           单位: normalizeUnit(line.unit),
