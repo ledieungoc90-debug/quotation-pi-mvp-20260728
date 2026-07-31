@@ -102,6 +102,17 @@ it("persists the created order id and reuses it for revision exports", async () 
   });
 });
 
+it("does not run Feishu sync when exporting a quotation", async () => {
+  const draft = saveDraft({ ...basePi(), type: "QUOTATION" as const });
+  const exported = await exportDocument(draft.id);
+  expect(exported.feishuSynced).toBe(false);
+  expect(syncMock).not.toHaveBeenCalled();
+  expect(getDocumentFeishuSyncState(draft.id)).toEqual({
+    state: null,
+    error: undefined,
+  });
+});
+
 it("records a failed sync with its error and keeps no order reference", async () => {
   syncMock.mockRejectedValueOnce(new Error("feishu down"));
   const draft = saveDraft(basePi());

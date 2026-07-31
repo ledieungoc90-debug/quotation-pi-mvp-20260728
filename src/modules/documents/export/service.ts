@@ -83,7 +83,8 @@ export async function exportDocument(id:string){
       sqlite.prepare("UPDATE document_versions SET status='READY' WHERE id=? AND status='PENDING'").run(exportId);
       sqlite.prepare("UPDATE documents SET status='EXPORTED',updated_at=? WHERE id=? AND status=? AND updated_at=? AND snapshot_json=?").run(now,id,d.status,d.updated_at,d.snapshot_json);
     })();
-    const feishuSynced=await syncExportedSnapshotToFeishu(id,d.snapshot,reservation.version);
+    // 只有 PI 参与飞书订单协作；报价单导出不得创建飞书订单记录。
+    const feishuSynced=d.snapshot.type==="PI"?await syncExportedSnapshotToFeishu(id,d.snapshot,reservation.version):false;
     return {...reservation,feishuSynced};
   }catch(e){
     await removeReservation({id:exportId,excelKey:reservation.excelKey,pdfKey:reservation.pdfKey,previewKey:reservation.previewKey});
