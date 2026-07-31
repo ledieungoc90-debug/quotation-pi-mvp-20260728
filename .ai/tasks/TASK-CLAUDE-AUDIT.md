@@ -17,14 +17,15 @@ production code during the audit.
 ## Baseline and ownership
 
 - Repository: `ledieungoc90-debug/quotation-pi-mvp-20260728`
-- Baseline before handoff artifacts: `23c7e28`
-- Starting commit: current `HEAD` after fetching the handoff commit
-- Branch: `feature/multi-tenant-product-sources`
-- Worktree:
-  `C:\Users\yaoyi\Documents\公司AI部署\开发工作区\quotation-pi-mvp\.worktrees\multi-tenant-product-sources`
-- Pull request: `https://github.com/ledieungoc90-debug/quotation-pi-mvp-20260728/pull/1`
-- Current unique writer after handoff: Claude Code
-- Previous writer: Codex, stopped after committing and pushing this handoff
+- Canonical baseline: `main` at `1bd7dc0`
+- Production application source commit: `8769891`
+- Local handoff branch: `handoff/current-production`
+- Worktree: `E:\供应链\quotation-pi-claude-handoff-20260731`
+- Previous pull request:
+  `https://github.com/ledieungoc90-debug/quotation-pi-mvp-20260728/pull/1`
+  (merged)
+- Current unique writer after user approval: Claude Code
+- Previous writer: Codex, stopped after preparing this handoff
 - Initial role: independent read-only reviewer
 
 ## Allowed scope
@@ -57,20 +58,30 @@ production code during the audit.
 
 ### Production evidence
 
-- Production application container was healthy after the latest deployment
+- Current production: Alibaba Cloud Beijing, `http://39.106.180.229/`
+- Previous Alibaba Cloud Hong Kong deployment remains the rollback target
+- Production application and reverse proxy containers were healthy after the
+  2026-07-31 migration
 - Active product count: 88
-- Historical documents: 22
-- READY export versions: 24
+- Historical documents: 30
+- READY export versions: 26
+- Active company profiles: 2
+- Product sources: 2
+- Customers: 38
+- Private files: 148
 - Draft preview PNG verified as 893x1263 with non-white pixels
 - Deployment and backup evidence:
-  `docs/acceptance/quotation-pi-mvp.md`
+  `docs/acceptance/quotation-pi-mvp.md` and
+  `docs/acceptance/2026-07-31-beijing-server-migration.md`
 
 ### Validation evidence
 
-- Full Vitest suite: 56 files, 180 tests passed at the workflow handoff
+- Full Vitest suite: 60 files, 187 tests passed at the UI deployment handoff
 - TypeScript typecheck passed
 - ESLint passed
 - Next.js production build passed
+- Key Playwright regression: 24 passed, 1 skipped because no matching exported
+  fixture existed
 - Targeted Node 22/PDF preview tests passed after the Linux fix
 
 ## Priority audit questions
@@ -114,8 +125,8 @@ what evidence is still required.
 
 ## Current status
 
-- Completed: Codex implementation, production deployment, validation, and
-  handoff preparation
+- Completed: Codex implementation, merged canonical `main`, production
+  deployment, Beijing server migration, validation, and handoff preparation
 - Remaining: Claude Code independent audit and user prioritization
 - Known risk: Feishu record persistence/idempotency needs independent review
 - Next single action: run `scripts/agent/handoff-check.ps1`, then perform the
@@ -124,13 +135,16 @@ what evidence is still required.
 ## Post-deployment update — 2026-07-30
 
 - Pull request 1 is merged and `main` is the active source branch.
-- The feature worktree was removed after the verified local merge.
 - Production application release: `8769891982702adf897629ee67498b365dd2a4eb`.
-- Production verification: 88 active products, 26 documents, 25 READY export
-  versions, 2 company profiles, healthy Node 22 container, and clean error-log
-  scan.
 - The Airtable-inspired workspace UI and PI preview action were verified in the
   authenticated production Chrome session.
-- Claude Code should pull the latest `main`, run
-  `scripts/agent/handoff-check.ps1`, and begin with the read-only audit.
+
+## Infrastructure update — 2026-07-31
+
+- Production moved from Alibaba Cloud Hong Kong to Alibaba Cloud Beijing.
+- The Beijing host uses the same verified application data and container
+  images; database counts and private file checksums matched after migration.
+- The Hong Kong host remains online only as the rollback target.
+- Claude Code must not deploy, stop either host, modify proxy settings, or
+  write Feishu data without explicit user approval for that exact action.
 
