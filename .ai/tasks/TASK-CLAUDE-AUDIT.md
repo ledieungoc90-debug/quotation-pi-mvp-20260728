@@ -128,10 +128,31 @@ what evidence is still required.
 
 - Completed: Codex implementation, merged canonical `main`, production
   deployment, Beijing server migration, validation, and handoff preparation
-- Remaining: Claude Code independent audit and user prioritization
-- Known risk: Feishu record persistence/idempotency needs independent review
-- Next single action: run `bash scripts/agent/handoff-check.sh`, then perform
-  the read-only audit and present the backlog
+- Completed 2026-07-31: Claude Code read-only audit on this baseline; core
+  business modules verified byte-identical to the previously audited
+  `1138aa8`, so the 2026-07-30 findings carry over. Backlog approved by the
+  user with standing authority granted for development work.
+- Completed on branch `fix/audit-p0-fixes` (verify.sh full green,
+  196/196 tests, lint/typecheck/build passed):
+  - `fe9049d` cross-platform e2e-sandbox test (was Windows-only cmd.exe)
+  - `ddbfb37` P0-1: persist Feishu order/line record IDs
+    (documents.feishu_order_record_id / feishu_order_line_ids); revisions
+    update the existing order and delete/recreate lines instead of
+    duplicating
+  - `85c50ed` P0-2: persist sync outcome
+    (documents.feishu_sync_state / feishu_sync_error); resubmitting an
+    unchanged formal PI retries a FAILED sync; no more hardcoded
+    `feishuSynced: true`; legacy NULL-state documents keep old behavior
+  - `f78a361` P1: validate snapshot before promoting the formal number
+  - `ffb05f4` P0-3: quotation exports no longer run Feishu sync (no more
+    spurious orders)
+- Known limitations: pre-fix standalone PIs have no persisted record IDs
+  (next revision still creates one new Feishu order, then tracked);
+  real-Feishu behavior (incl. deleteRecord permission) not yet exercised
+- Remaining backlog: T3 saveDraft optimistic locking; T4 server-side payload
+  validation (zod, number whitelist, source ownership); T5 catalog cache;
+  T6 read-only Feishu order-table audit for spurious/duplicate records
+- Next single action: push `fix/audit-p0-fixes`, open PR to `main`, then T3
 
 ## Post-deployment update — 2026-07-30
 
