@@ -49,6 +49,7 @@ export default async function Edit({
       <Link className="route-back-link" href={`/documents/${id}`}>← 返回单据</Link>
       <DocumentEditor
         documentId={id}
+        baseUpdatedAt={document.updated_at}
         initial={document.snapshot}
         products={productContext.products as any}
         productSources={productContext.sources}

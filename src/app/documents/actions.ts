@@ -11,7 +11,8 @@ export async function saveDraftAction(form:FormData){
     const payload=JSON.parse(String(form.get("payload"))) as Omit<DocumentSnapshot,"number"|"totals">;
     upsertCustomer(payload.buyer);
     const id=String(form.get("documentId")??"")||undefined;
-    const saved=saveDraft(payload,id);
+    const baseUpdatedAt=String(form.get("baseUpdatedAt")??"")||undefined;
+    const saved=saveDraft(payload,id,baseUpdatedAt);
     if(payload.sourceCompanyId)setLastUsedCompany(payload.sourceCompanyId);
     return {ok:true as const,id:saved.id};
   }catch(error){

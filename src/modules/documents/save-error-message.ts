@@ -1,6 +1,10 @@
 import { ZodError } from "zod";
+import { DOCUMENT_CONFLICT } from "./service";
 
 export function getSaveErrorMessage(error: unknown) {
+  if (error instanceof Error && error.message === DOCUMENT_CONFLICT) {
+    return "文档已被其他窗口修改，请刷新页面核对后再保存";
+  }
   if (error instanceof ZodError) {
     const fields = new Set(
       error.issues.map((issue) => String(issue.path[0] ?? "")),
