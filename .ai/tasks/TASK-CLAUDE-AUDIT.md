@@ -60,7 +60,8 @@ production code during the audit.
 ### Production evidence
 
 - Current production: Alibaba Cloud Beijing, `http://39.106.180.229/`
-- Previous Alibaba Cloud Hong Kong deployment remains the rollback target
+- The previous Alibaba Cloud Hong Kong quotation/PI application is stopped and
+  is not a live rollback target
 - Production application and reverse proxy containers were healthy after the
   2026-07-31 migration
 - Active product count: 88
@@ -145,7 +146,9 @@ what evidence is still required.
 - Production moved from Alibaba Cloud Hong Kong to Alibaba Cloud Beijing.
 - The Beijing host uses the same verified application data and container
   images; database counts and private file checksums matched after migration.
-- The Hong Kong host remains online only as the rollback target.
-- Claude Code must not deploy, stop either host, modify proxy settings, or
-  write Feishu data without explicit user approval for that exact action.
+- The Hong Kong server still hosts unrelated services, but the
+  `quotation-pi-app` container is stopped and port 3010 is offline.
+- Claude Code must not deploy, start the Hong Kong quotation application, stop
+  the Beijing host, modify proxy settings, or write Feishu data without
+  explicit user approval for that exact action.
 

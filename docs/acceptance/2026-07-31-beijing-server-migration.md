@@ -64,4 +64,18 @@ The latest document ID, number, status, and timestamps also matched.
 - SSH remains on port 22.
 - The temporary cross-server migration key was revoked immediately after
   transfer.
-- The Hong Kong deployment remains online as the rollback target.
+- The Hong Kong deployment initially remained online during migration
+  acceptance.
+
+## Post-migration Hong Kong shutdown
+
+After the user confirmed that no live rollback service was required:
+
+- The Hong Kong `quotation-pi-app` container was stopped.
+- The quotation application listener on `127.0.0.1:3010` was verified offline.
+- The application container and persistent data were retained; nothing was
+  deleted.
+- The shared Caddy and unrelated Directus/PostgreSQL services were left
+  running because they serve other systems on the same host.
+- The Hong Kong quotation/PI application must not be restarted without
+  explicit user approval.

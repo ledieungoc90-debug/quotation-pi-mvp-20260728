@@ -108,7 +108,8 @@ bash scripts/agent/handoff-check.sh
 
 - 当前生产：阿里云北京，`http://39.106.180.229/`
 - 本机 SSH 别名：`quotation-pi-beijing`
-- 旧生产/回滚：阿里云香港，本机 SSH 别名 `quotation-pi-aliyun`
+- 旧香港节点：本机 SSH 别名 `quotation-pi-aliyun`；其 PI 应用已停止，
+  不再作为在线回滚环境
 - 应用目录：`/opt/quotation-pi`
 - 持久化数据：`/opt/quotation-pi/deploy/data`
 - Compose：`/opt/quotation-pi/deploy/docker-compose.yml`
@@ -137,7 +138,7 @@ swap。由于大陆服务器从 Docker Hub 拉取镜像可能失败，本次迁�
 - 不读取、打印、提交或粘贴任何密钥值。
 - 未经用户对该项操作明确授权，不得：
   - 部署或回滚生产
-  - 停止北京或香港服务器
+  - 停止北京服务器或重新启动香港节点的 PI 应用
   - 修改 Caddy、端口、安全组或认证
   - 修改飞书表结构、流程、权限或生产记录
   - 执行 SQLite 迁移或生产数据修复
@@ -207,4 +208,7 @@ bash scripts/agent/handoff-check.sh
 
 等我确认任务计划后，你再进入写入阶段。任何部署、飞书写入、数据库迁移、
 服务器配置或 GitHub 合并，都需要我对该项操作单独明确授权。
+
+香港节点的 `quotation-pi-app` 已停止，不再提供 PI 服务，也不是在线回滚
+环境。香港服务器仍承载其它系统，不能停止整台服务器或共享 Caddy。
 ```

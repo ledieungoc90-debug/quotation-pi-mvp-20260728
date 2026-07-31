@@ -103,7 +103,9 @@ restricted proxy/network boundary. Never expose port 3000/3010 publicly.
   local SSH alias `quotation-pi-beijing`; credentials are not stored in this
   repository.
 - The previous Alibaba Cloud Hong Kong host is referenced through
-  `quotation-pi-aliyun` and remains the rollback target.
+  `quotation-pi-aliyun`. Its quotation/PI application is intentionally stopped
+  and it is not a live rollback target. Do not start it without explicit user
+  approval.
 - Application path: `/opt/quotation-pi`
 - Persistent data: `/opt/quotation-pi/deploy/data`
 - Compose file: `/opt/quotation-pi/deploy/docker-compose.yml`
