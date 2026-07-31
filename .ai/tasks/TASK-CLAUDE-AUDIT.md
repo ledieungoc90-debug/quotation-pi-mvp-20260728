@@ -149,10 +149,23 @@ what evidence is still required.
 - Known limitations: pre-fix standalone PIs have no persisted record IDs
   (next revision still creates one new Feishu order, then tracked);
   real-Feishu behavior (incl. deleteRecord permission) not yet exercised
-- Remaining backlog: T3 saveDraft optimistic locking; T4 server-side payload
-  validation (zod, number whitelist, source ownership); T5 catalog cache;
-  T6 read-only Feishu order-table audit for spurious/duplicate records
-- Next single action: push `fix/audit-p0-fixes`, open PR to `main`, then T3
+- Completed 2026-07-31 (later, same branch, each verified green):
+  - `20968c2` T3: saveDraft optimistic locking (baseUpdatedAt, conflict is
+    rejected with an actionable message instead of silent overwrite)
+  - `7102305` T4: server-side zod payload validation; client-supplied
+    numbers rejected on new standalone documents (work-order PIs exempt);
+    line/product source ownership enforced against the tenant
+  - `9076cf4` T5: 60s in-memory Feishu catalog cache (per tenant+source,
+    failures not cached)
+- Remaining backlog: T6 read-only Feishu order-table audit for
+  spurious/duplicate records (needs Feishu credentials; run on the
+  production host or with user-provided env), cross-process idempotency
+  (deferred while single-container), application login/roles before
+  multi-company rollout
+- Pull request: #2 (fix/audit-p0-fixes -> main), verify.sh full green at
+  every commit; merge pending (merge command blocked by local tool
+  permissions; user merges or grants `gh pr merge`)
+- Next single action: merge PR #2, then decide deployment window
 
 ## Post-deployment update — 2026-07-30
 
