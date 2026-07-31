@@ -67,7 +67,7 @@ for (const width of [768, 1024]) {
     await selectionSaved;
     await page.reload();
     await expect(page.getByLabel("开票/报价公司")).toHaveValue(panvetorId!);
-    await page.getByLabel("单据类型").selectOption("PI");
+    await page.getByRole("group", { name: "单据类型" }).getByRole("button", { name: "PI", exact: true }).click();
     await expect(page.getByText("公司资料待完善")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "保存草稿" })).toBeEnabled();
     await expect(page.getByRole("button", { name: "预览 PI" })).toBeEnabled();
@@ -197,7 +197,7 @@ test("desktop exposes one primary PI action and a paper-like preview", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page.getByLabel("单据类型").selectOption("PI");
+  await page.getByRole("group", { name: "单据类型" }).getByRole("button", { name: "PI", exact: true }).click();
   await expect(page.getByRole("button", { name: "预览 PI" })).toHaveCSS(
     "background-color",
     "rgb(8, 127, 107)",

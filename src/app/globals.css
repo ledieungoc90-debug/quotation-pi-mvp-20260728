@@ -93,6 +93,16 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .workspace-main .panel h2, .preview-heading { margin: 0 0 16px; font-size: 18px; letter-spacing: -.01em; }
 .toolbar { align-items: center; gap: 12px; padding: 16px 20px; background: var(--workspace-surface); border: 1px solid var(--workspace-border); border-radius: var(--workspace-radius); }
 .toolbar > label { margin-right: auto; }
+.toolbar-type { display: flex; gap: 8px; margin-right: auto; }
+.document-type-button {
+  min-width: 88px;
+  background: #dbe7f3;
+  color: var(--workspace-primary);
+}
+.document-type-button[aria-pressed="true"] {
+  background: var(--workspace-primary);
+  color: white;
+}
 .draft-status { border-radius: 6px; }
 .preview-column { min-width: 0; }
 .document-sheet { position: sticky; top: 20px; min-width: 0; padding: 32px; border-color: var(--workspace-border); border-radius: 4px; box-shadow: 0 16px 40px rgb(15 23 42 / 9%); }

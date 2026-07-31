@@ -28,7 +28,7 @@ test("completes the customer-first AI workspace journey", async ({ page }) => {
   const customer = page.getByRole("heading", { name:"1 客户资料" });
   expect(await customer.evaluate((node) => Boolean(node.compareDocumentPosition(document.querySelector("#product")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 
-  await page.getByLabel("单据类型").selectOption("PI");
+  await page.getByRole("group", { name: "单据类型" }).getByRole("button", { name: "PI", exact: true }).click();
   await page.getByLabel("客户公司", { exact:true }).fill("Buyer Ltd.");
   await page.getByLabel("地址", { exact:true }).fill("London");
   await selectSharedProduct(page, "A-001");
@@ -81,7 +81,7 @@ test("recognizes a repeated Spanish address locally and keeps it editable", asyn
 
 test("restores every unsaved field after reload and clears it after save", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("单据类型").selectOption("PI");
+  await page.getByRole("group", { name: "单据类型" }).getByRole("button", { name: "PI", exact: true }).click();
   await page.getByLabel("客户公司", { exact:true }).fill("Reload Buyer");
   await page.getByLabel("地址", { exact:true }).fill("Madrid");
   await selectSharedProduct(page, "A-001");
@@ -139,7 +139,7 @@ test("edits, restores, and saves a quotation from its preview", async ({ page })
 
 test("shares products, persists company choice, and binds source ids", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("单据类型").selectOption("PI");
+  await page.getByRole("group", { name: "单据类型" }).getByRole("button", { name: "PI", exact: true }).click();
   const switcher = page.locator('select[aria-label="当前公司"]:visible');
   await switcher.selectOption({ label:"维万" });
   await expect(switcher).toHaveValue(/.+/);
@@ -151,7 +151,7 @@ test("shares products, persists company choice, and binds source ids", async ({ 
   await expect(switcher).not.toHaveValue(viwanId);
   const panvetorId = await switcher.inputValue();
   await expect(page.getByLabel("开票/报价公司")).toHaveValue(panvetorId);
-  await page.getByLabel("单据类型").selectOption("PI");
+  await page.getByRole("group", { name: "单据类型" }).getByRole("button", { name: "PI", exact: true }).click();
   await page.getByLabel("客户公司", { exact:true }).fill("Panvetor Buyer Ltd.");
   await page.getByLabel("地址", { exact:true }).fill("Shenzhen");
   await expect(page.getByText("公司资料待完善")).toBeVisible();
