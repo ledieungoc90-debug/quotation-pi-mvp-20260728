@@ -19,8 +19,9 @@ production code during the audit.
 - Repository: `ledieungoc90-debug/quotation-pi-mvp-20260728`
 - Canonical baseline: `main` at `1bd7dc0`
 - Production application source commit: `8769891`
-- Local handoff branch: `handoff/current-production`
-- Worktree: `E:\供应链\quotation-pi-claude-handoff-20260731`
+- Remote handoff branch: `handoff/current-production`
+- Worktree: clone this branch into a normal local project directory on the
+  receiving Mac
 - Previous pull request:
   `https://github.com/ledieungoc90-debug/quotation-pi-mvp-20260728/pull/1`
   (merged)
@@ -129,8 +130,8 @@ what evidence is still required.
   deployment, Beijing server migration, validation, and handoff preparation
 - Remaining: Claude Code independent audit and user prioritization
 - Known risk: Feishu record persistence/idempotency needs independent review
-- Next single action: run `scripts/agent/handoff-check.ps1`, then perform the
-  read-only audit and present the backlog
+- Next single action: run `bash scripts/agent/handoff-check.sh`, then perform
+  the read-only audit and present the backlog
 
 ## Post-deployment update — 2026-07-30
 

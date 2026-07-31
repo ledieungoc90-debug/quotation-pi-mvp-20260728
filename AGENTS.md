@@ -38,10 +38,16 @@ npm.cmd test -- --maxWorkers=1
 npm.cmd run build
 ```
 
-The canonical repository verification entrypoint is:
+The canonical repository verification entrypoints are:
 
 ```powershell
+# Windows
 powershell -ExecutionPolicy Bypass -File scripts/agent/verify.ps1
+```
+
+```bash
+# macOS / Linux
+bash scripts/agent/verify.sh
 ```
 
 Run focused tests while implementing. Run the full verification script before

@@ -18,9 +18,7 @@
 - 生产应用源代码提交：`8769891`
 - 已合并 PR：
   `https://github.com/ledieungoc90-debug/quotation-pi-mvp-20260728/pull/1`
-- 本机交接目录：
-  `E:\供应链\quotation-pi-claude-handoff-20260731`
-- 本机交接分支：`handoff/current-production`
+- 远程交接分支：`handoff/current-production`
 
 不要使用旧仓库 `ledieungoc90-debug/quotation-pi-mvp`。该仓库停留在
 2026-07-17，不包含后来完成的飞书协作、PI 预览确认流程和新版 UI。
@@ -28,7 +26,34 @@
 交接目录由当前生产源代码归档与新的正式仓库 `main` 复核生成。生产源代码
 与 `main` 的应用代码一致；本次只补充了交接、规则和北京迁移验收文档。
 
-## 3. 接手后的第一步
+## 3. 在另一台 Mac 上取得项目
+
+Mac 上需要先配置好 GitHub 私有仓库访问权限。推荐安装并登录 GitHub CLI，
+然后执行：
+
+```bash
+mkdir -p ~/Projects
+cd ~/Projects
+gh auth status
+gh repo clone ledieungoc90-debug/quotation-pi-mvp-20260728 quotation-pi-mvp \
+  -- --branch handoff/current-production --single-branch
+cd quotation-pi-mvp
+```
+
+如果不使用 GitHub CLI，也可以在已有 GitHub SSH 权限的前提下执行：
+
+```bash
+mkdir -p ~/Projects
+cd ~/Projects
+git clone --branch handoff/current-production --single-branch \
+  git@github.com:ledieungoc90-debug/quotation-pi-mvp-20260728.git \
+  quotation-pi-mvp
+cd quotation-pi-mvp
+```
+
+不要把生产 `.env`、数据库或客户文件复制到 Mac。初始审计只需要仓库代码。
+
+## 4. 接手后的第一步
 
 先完整阅读：
 
@@ -39,10 +64,10 @@
 5. `docs/acceptance/quotation-pi-mvp.md`
 6. `docs/acceptance/2026-07-31-beijing-server-migration.md`
 
-然后运行：
+然后在项目根目录运行：
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/agent/handoff-check.ps1
+```bash
+bash scripts/agent/handoff-check.sh
 ```
 
 第一轮输出必须包括：
@@ -56,7 +81,7 @@ powershell -ExecutionPolicy Bypass -File scripts/agent/handoff-check.ps1
 
 不要把推测写成已确认缺陷；推测必须标记，并说明还需要什么证据。
 
-## 4. 已完成的主要能力
+## 5. 已完成的主要能力
 
 - 多公司、公司专属产品来源与产品选择
 - 飞书产品目录、订单、订单明细、采购跟进协作
@@ -68,7 +93,7 @@ powershell -ExecutionPolicy Bypass -File scripts/agent/handoff-check.ps1
 - Linux / Node 22 下的 PDF 预览渲染
 - Airtable 风格工作区 UI
 
-## 5. 不可破坏的业务规则
+## 6. 不可破坏的业务规则
 
 1. 草稿预览不能消耗正式 PI 编号。
 2. 保存或预览草稿不能同步飞书。
@@ -79,7 +104,7 @@ powershell -ExecutionPolicy Bypass -File scripts/agent/handoff-check.ps1
 7. PDF、Excel、PNG、订单头和订单明细必须来自同一份已保存快照。
 8. 金额必须用整数最小货币单位存储，不能改成浮点金额。
 
-## 6. 当前生产环境
+## 7. 当前生产环境
 
 - 当前生产：阿里云北京，`http://39.106.180.229/`
 - 本机 SSH 别名：`quotation-pi-beijing`
@@ -106,7 +131,7 @@ swap。由于大陆服务器从 Docker Hub 拉取镜像可能失败，本次迁�
 - 148 个私有文件
 - PDF、Excel、PNG、产品图片、飞书产品目录调用均正常
 
-## 7. 安全边界
+## 8. 安全边界
 
 - 交接文件不包含生产 `.env`、数据库、客户文件、SSH 私钥或访问令牌。
 - 不读取、打印、提交或粘贴任何密钥值。
@@ -118,7 +143,7 @@ swap。由于大陆服务器从 Docker Hub 拉取镜像可能失败，本次迁�
   - 执行 SQLite 迁移或生产数据修复
   - 合并 PR、删除分支或执行破坏性 Git 操作
 
-## 8. 建议优先审计的风险
+## 9. 建议优先审计的风险
 
 ### P0
 
@@ -142,31 +167,35 @@ swap。由于大陆服务器从 Docker Hub 拉取镜像可能失败，本次迁�
 - 手机端和关键浏览器流程的验收覆盖。
 - 域名、备案和 HTTPS 的正式上线方案。
 
-## 9. 实施阶段的验证
+## 10. 实施阶段的验证
 
 用户批准具体任务后，先复现、补回归测试，再修改。完成前运行：
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/agent/verify.ps1
+```bash
+bash scripts/agent/verify.sh
 ```
 
-Windows 下使用 `npm.cmd`。任何完成声明都必须附带最新的测试、类型检查、
-Lint、构建和必要的浏览器验收证据。
+任何完成声明都必须附带最新的测试、类型检查、Lint、构建和必要的浏览器
+验收证据。
 
-## 10. 可直接给 Claude Code 的启动指令
+## 11. 可直接给 Mac 上 Claude Code 的启动指令
 
 ```text
 你现在接手“维万 AI 超级助手 / 报价与 PI 协作系统”。
 
-工作目录：
-E:\供应链\quotation-pi-claude-handoff-20260731
-
 正式私有仓库：
 https://github.com/ledieungoc90-debug/quotation-pi-mvp-20260728
 
+请先在 Mac 终端执行：
+
+mkdir -p ~/Projects
+cd ~/Projects
+gh repo clone ledieungoc90-debug/quotation-pi-mvp-20260728 quotation-pi-mvp -- --branch handoff/current-production --single-branch
+cd quotation-pi-mvp
+
 请先完整阅读 CLAUDE-HANDOFF-2026-07-31.md、AGENTS.md、CLAUDE.md、
 DESIGN.md 和 .ai/tasks/TASK-CLAUDE-AUDIT.md，然后运行：
-powershell -ExecutionPolicy Bypass -File scripts/agent/handoff-check.ps1
+bash scripts/agent/handoff-check.sh
 
 第一阶段严格只读：不要修改代码，不要部署，不要修改飞书或生产数据，
 不要读取或输出任何密钥。请先给我：
