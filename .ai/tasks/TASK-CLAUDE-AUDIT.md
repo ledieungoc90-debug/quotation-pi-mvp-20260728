@@ -17,14 +17,16 @@ production code during the audit.
 ## Baseline and ownership
 
 - Repository: `ledieungoc90-debug/quotation-pi-mvp-20260728`
-- Baseline before handoff artifacts: `23c7e28`
-- Starting commit: current `HEAD` after fetching the handoff commit
-- Branch: `feature/multi-tenant-product-sources`
-- Worktree:
-  `C:\Users\yaoyi\Documents\公司AI部署\开发工作区\quotation-pi-mvp\.worktrees\multi-tenant-product-sources`
-- Pull request: `https://github.com/ledieungoc90-debug/quotation-pi-mvp-20260728/pull/1`
-- Current unique writer after handoff: Claude Code
-- Previous writer: Codex, stopped after committing and pushing this handoff
+- Canonical baseline: `main` at `1bd7dc0`
+- Production application source commit: `8769891`
+- Remote handoff branch: `handoff/current-production`
+- Worktree: clone this branch into a normal local project directory on the
+  receiving Mac
+- Previous pull request:
+  `https://github.com/ledieungoc90-debug/quotation-pi-mvp-20260728/pull/1`
+  (merged)
+- Current unique writer after user approval: Claude Code
+- Previous writer: Codex, stopped after preparing this handoff
 - Initial role: independent read-only reviewer
 
 ## Allowed scope
@@ -57,20 +59,30 @@ production code during the audit.
 
 ### Production evidence
 
-- Production application container was healthy after the latest deployment
+- Current production: Alibaba Cloud Beijing, `http://39.106.180.229/`
+- Previous Alibaba Cloud Hong Kong deployment remains the rollback target
+- Production application and reverse proxy containers were healthy after the
+  2026-07-31 migration
 - Active product count: 88
-- Historical documents: 22
-- READY export versions: 24
+- Historical documents: 30
+- READY export versions: 26
+- Active company profiles: 2
+- Product sources: 2
+- Customers: 38
+- Private files: 148
 - Draft preview PNG verified as 893x1263 with non-white pixels
 - Deployment and backup evidence:
-  `docs/acceptance/quotation-pi-mvp.md`
+  `docs/acceptance/quotation-pi-mvp.md` and
+  `docs/acceptance/2026-07-31-beijing-server-migration.md`
 
 ### Validation evidence
 
-- Full Vitest suite: 56 files, 180 tests passed at the workflow handoff
+- Full Vitest suite: 60 files, 187 tests passed at the UI deployment handoff
 - TypeScript typecheck passed
 - ESLint passed
 - Next.js production build passed
+- Key Playwright regression: 24 passed, 1 skipped because no matching exported
+  fixture existed
 - Targeted Node 22/PDF preview tests passed after the Linux fix
 
 ## Priority audit questions
@@ -114,23 +126,60 @@ what evidence is still required.
 
 ## Current status
 
-- Completed: Codex implementation, production deployment, validation, and
-  handoff preparation
-- Remaining: Claude Code independent audit and user prioritization
-- Known risk: Feishu record persistence/idempotency needs independent review
-- Next single action: run `scripts/agent/handoff-check.ps1`, then perform the
-  read-only audit and present the backlog
+- Completed: Codex implementation, merged canonical `main`, production
+  deployment, Beijing server migration, validation, and handoff preparation
+- Completed 2026-07-31: Claude Code read-only audit on this baseline; core
+  business modules verified byte-identical to the previously audited
+  `1138aa8`, so the 2026-07-30 findings carry over. Backlog approved by the
+  user with standing authority granted for development work.
+- Completed on branch `fix/audit-p0-fixes` (verify.sh full green,
+  196/196 tests, lint/typecheck/build passed):
+  - `fe9049d` cross-platform e2e-sandbox test (was Windows-only cmd.exe)
+  - `ddbfb37` P0-1: persist Feishu order/line record IDs
+    (documents.feishu_order_record_id / feishu_order_line_ids); revisions
+    update the existing order and delete/recreate lines instead of
+    duplicating
+  - `85c50ed` P0-2: persist sync outcome
+    (documents.feishu_sync_state / feishu_sync_error); resubmitting an
+    unchanged formal PI retries a FAILED sync; no more hardcoded
+    `feishuSynced: true`; legacy NULL-state documents keep old behavior
+  - `f78a361` P1: validate snapshot before promoting the formal number
+  - `ffb05f4` P0-3: quotation exports no longer run Feishu sync (no more
+    spurious orders)
+- Known limitations: pre-fix standalone PIs have no persisted record IDs
+  (next revision still creates one new Feishu order, then tracked);
+  real-Feishu behavior (incl. deleteRecord permission) not yet exercised
+- Completed 2026-07-31 (later, same branch, each verified green):
+  - `20968c2` T3: saveDraft optimistic locking (baseUpdatedAt, conflict is
+    rejected with an actionable message instead of silent overwrite)
+  - `7102305` T4: server-side zod payload validation; client-supplied
+    numbers rejected on new standalone documents (work-order PIs exempt);
+    line/product source ownership enforced against the tenant
+  - `9076cf4` T5: 60s in-memory Feishu catalog cache (per tenant+source,
+    failures not cached)
+- Remaining backlog: T6 read-only Feishu order-table audit for
+  spurious/duplicate records (needs Feishu credentials; run on the
+  production host or with user-provided env), cross-process idempotency
+  (deferred while single-container), application login/roles before
+  multi-company rollout
+- Pull request: #2 (fix/audit-p0-fixes -> main), verify.sh full green at
+  every commit; merge pending (merge command blocked by local tool
+  permissions; user merges or grants `gh pr merge`)
+- Next single action: merge PR #2, then decide deployment window
 
 ## Post-deployment update — 2026-07-30
 
 - Pull request 1 is merged and `main` is the active source branch.
-- The feature worktree was removed after the verified local merge.
 - Production application release: `8769891982702adf897629ee67498b365dd2a4eb`.
-- Production verification: 88 active products, 26 documents, 25 READY export
-  versions, 2 company profiles, healthy Node 22 container, and clean error-log
-  scan.
 - The Airtable-inspired workspace UI and PI preview action were verified in the
   authenticated production Chrome session.
-- Claude Code should pull the latest `main`, run
-  `scripts/agent/handoff-check.ps1`, and begin with the read-only audit.
+
+## Infrastructure update — 2026-07-31
+
+- Production moved from Alibaba Cloud Hong Kong to Alibaba Cloud Beijing.
+- The Beijing host uses the same verified application data and container
+  images; database counts and private file checksums matched after migration.
+- The Hong Kong host remains online only as the rollback target.
+- Claude Code must not deploy, stop either host, modify proxy settings, or
+  write Feishu data without explicit user approval for that exact action.
 

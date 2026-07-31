@@ -48,6 +48,7 @@ export function DocumentEditor({
   preferredCompanyId,
   initial,
   documentId,
+  baseUpdatedAt,
   customers = [],
   productSources = [],
   initialProductSourceId = "",
@@ -59,6 +60,7 @@ export function DocumentEditor({
   preferredCompanyId?: string;
   initial?: any;
   documentId?: string;
+  baseUpdatedAt?: string;
   customers?: any[];
   productSources?:Array<{id:string;name:string}>;
   initialProductSourceId?:string;
@@ -379,6 +381,9 @@ export function DocumentEditor({
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
       {documentId && (
         <input type="hidden" name="documentId" value={documentId} />
+      )}
+      {baseUpdatedAt && (
+        <input type="hidden" name="baseUpdatedAt" value={baseUpdatedAt} />
       )}
       <section className="editor-form">
         <WorkspaceToolbar

@@ -13,7 +13,19 @@ import type {
 type RegistryOptions = {
   fetch?: typeof fetch;
   localList?: typeof listProducts;
+  cacheTtlMs?: number;
 };
+
+// 飞书目录短缓存：避免产品选择器每次键入都全量拉取远端表。
+const CATALOG_CACHE_TTL_MS = 60_000;
+const catalogCache = new Map<
+  string,
+  { expires: number; products: SourcedProductOption[] }
+>();
+
+export function clearProductSourceCatalogCache() {
+  catalogCache.clear();
+}
 
 function matches(product: { code: string; name_en: string }, query = "") {
   const term = query.trim().toLowerCase();
@@ -61,12 +73,16 @@ export function createProductSourceAdapter(
     FEISHU_PRODUCT_TABLE_ID: process.env[tableIdEnv],
   });
   const client = createFeishuClient(config, { fetch: options.fetch });
+  const cacheKey = `${tenantId}:${source.id}`;
+  const cacheTtlMs = options.cacheTtlMs ?? CATALOG_CACHE_TTL_MS;
   const load = async () => {
+    const cached = catalogCache.get(cacheKey);
+    if (cached && cached.expires > Date.now()) return cached.products;
     try {
       const records = await client.listAllRecords(
         config.FEISHU_PRODUCT_TABLE_ID,
       );
-      return records
+      const products = records
         .map(mapFeishuProductRecord)
         .filter((product) => product.active)
         .map(toProductOption)
@@ -78,6 +94,11 @@ export function createProductSourceAdapter(
             sourceName: source.name,
           }),
         );
+      catalogCache.set(cacheKey, {
+        expires: Date.now() + cacheTtlMs,
+        products,
+      });
+      return products;
     } catch {
       throw new Error("Product source unavailable");
     }

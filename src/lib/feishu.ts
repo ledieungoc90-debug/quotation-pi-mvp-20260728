@@ -159,6 +159,23 @@ export function createFeishuClient(
     }
   }
 
+  async function deleteRecord(tableId: string, recordId: string) {
+    const token = await getTenantAccessToken();
+    const response = await request(
+      `https://open.feishu.cn/open-apis/bitable/v1/apps/${encodeURIComponent(config.FEISHU_BASE_APP_TOKEN)}/tables/${encodeURIComponent(tableId)}/records/${encodeURIComponent(recordId)}`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
+    const payload = (await response.json()) as FeishuResponse;
+    if (!response.ok || payload.code !== 0) {
+      throw new Error(
+        `Feishu API request failed: delete Base record (${payload.code})`,
+      );
+    }
+  }
+
   async function createRecord(
     tableId: string,
     fields: Record<string, unknown>,
@@ -192,6 +209,7 @@ export function createFeishuClient(
     downloadMedia,
     updateRecord,
     createRecord,
+    deleteRecord,
   };
 }
 

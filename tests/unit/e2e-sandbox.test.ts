@@ -48,7 +48,7 @@ describe("E2E sandbox", () => {
     delete env.E2E_SANDBOX_ROOT;
     delete env.SQLITE_PATH;
     delete env.PRIVATE_STORAGE_DIR;
-    const result = spawnSync(process.env.ComSpec ?? "cmd.exe", ["/d", "/s", "/c", "node_modules\\.bin\\tsx.cmd tests\\helpers\\seed-e2e.ts"], { cwd:process.cwd(), env, encoding:"utf8" });
+    const result = spawnSync(process.execPath, [resolve("node_modules/tsx/dist/cli.mjs"), resolve("tests/helpers/seed-e2e.ts")], { cwd:process.cwd(), env, encoding:"utf8" });
     expect(result.status).not.toBe(0);
     expect(`${result.stdout}${result.stderr}`).toMatch(/E2E_SANDBOX_ROOT/);
     expect(fingerprintsEqual(before, captureSqliteFingerprint(database))).toBe(true);

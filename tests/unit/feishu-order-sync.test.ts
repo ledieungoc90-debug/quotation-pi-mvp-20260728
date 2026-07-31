@@ -93,6 +93,71 @@ describe("syncDocumentToFeishu", () => {
     });
   });
 
+  it("updates the existing standalone order on revision instead of creating a duplicate", async () => {
+    const updateRecord = vi.fn().mockResolvedValue(undefined);
+    const deleteRecord = vi.fn().mockResolvedValue(undefined);
+    const createRecord = vi
+      .fn()
+      .mockResolvedValueOnce({ record_id: "rec-line-new-1" });
+
+    const result = await syncDocumentToFeishu(
+      {
+        number: "PI-20260728-0003",
+        date: "2026-07-28",
+        currency: "USD",
+        buyer: { company: "Acme", address: "Madrid" },
+        tradeTerm: "EXW",
+        paymentTerm: "T/T",
+        totals: { totalMinor: 5000 },
+        lines: [
+          {
+            productCode: "C01",
+            description: "Blue car towel",
+            quantity: 20,
+            unit: "PCS",
+            unitPriceMinor: 250,
+            sourceRecordId: "rec-catalog-c01",
+          },
+        ],
+      },
+      {
+        tableId: "tbl-procurement",
+        orderTableId: "tbl-orders",
+        orderLineTableId: "tbl-lines",
+        updateRecord,
+        createRecord,
+        deleteRecord,
+        existingOrder: {
+          recordId: "rec-order",
+          lineRecordIds: ["rec-line-old-1", "rec-line-old-2"],
+        },
+        state: "exported",
+        version: 2,
+        now: 1785250000000,
+      },
+    );
+
+    expect(result).toEqual({
+      synced: true,
+      recordId: "rec-order",
+      lineRecordIds: ["rec-line-new-1"],
+    });
+    expect(updateRecord).toHaveBeenCalledTimes(1);
+    expect(updateRecord).toHaveBeenCalledWith(
+      "tbl-orders",
+      "rec-order",
+      expect.objectContaining({ PI编号: "PI-20260728-0003", PI填报总额: 50 }),
+    );
+    expect(updateRecord.mock.calls[0][2]).not.toHaveProperty("订单状态");
+    expect(deleteRecord).toHaveBeenNthCalledWith(1, "tbl-lines", "rec-line-old-1");
+    expect(deleteRecord).toHaveBeenNthCalledWith(2, "tbl-lines", "rec-line-old-2");
+    expect(createRecord).toHaveBeenCalledTimes(1);
+    expect(createRecord).toHaveBeenCalledWith(
+      "tbl-lines",
+      expect.objectContaining({ 关联订单: ["rec-order"], 销售数量: 20 }),
+    );
+  });
+
   it("creates linked product-detail records for every standalone PI line", async () => {
     const createRecord = vi
       .fn()
