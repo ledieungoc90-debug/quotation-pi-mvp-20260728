@@ -1,6 +1,7 @@
 import { createFeishuClient, parseFeishuEnv } from "@/lib/feishu";
 import { listProducts } from "@/modules/products/service";
 import {
+  aggregateFeishuCatalogProducts,
   mapFeishuProductRecord,
   toProductOption,
 } from "@/modules/products/feishu-catalog";
@@ -82,9 +83,11 @@ export function createProductSourceAdapter(
       const records = await client.listAllRecords(
         config.FEISHU_PRODUCT_TABLE_ID,
       );
-      const products = records
-        .map(mapFeishuProductRecord)
-        .filter((product) => product.active)
+      const products = aggregateFeishuCatalogProducts(
+        records
+          .map(mapFeishuProductRecord)
+          .filter((product) => product.active),
+      )
         .map(toProductOption)
         .map(
           (product): SourcedProductOption => ({

@@ -14,6 +14,7 @@ export type FeishuCatalogProduct = {
   shortName: string;
   nameEn: string;
   category: string;
+  sourceDescription: string;
   description: string;
   size: string;
   color: string;
@@ -47,6 +48,33 @@ function text(fields: Record<string, unknown>, key: string) {
   return value == null ? "" : String(value).trim();
 }
 
+function buildCatalogDescription(parts: {
+  sourceDescription: string;
+  size: string;
+  color: string;
+  material: string;
+  gsm: string;
+  customLogo: string;
+  customPackaging: string;
+  packaging: string;
+  moq: string;
+  unit: string;
+}) {
+  return [
+    parts.sourceDescription,
+    parts.size && `尺寸：${parts.size}`,
+    parts.color && `颜色：${parts.color}`,
+    parts.material && `材质：${parts.material}`,
+    parts.gsm && `${parts.gsm} GSM`,
+    parts.customLogo && `Logo定制：${parts.customLogo}`,
+    parts.customPackaging && `包装定制：${parts.customPackaging}`,
+    parts.packaging && `包装：${parts.packaging}`,
+    parts.moq && `MOQ：${parts.moq} ${parts.unit}`,
+  ]
+    .filter(Boolean)
+    .join("；");
+}
+
 export function mapFeishuProductRecord(
   record: FeishuBaseRecord,
 ): FeishuCatalogProduct {
@@ -76,19 +104,18 @@ export function mapFeishuProductRecord(
     ? (fields["目录主图"] as Attachment[])
     : [];
 
-  const description = [
+  const description = buildCatalogDescription({
     sourceDescription,
-    size && `尺寸：${size}`,
-    color && `颜色：${color}`,
-    material && `材质：${material}`,
-    gsm && `${gsm} GSM`,
-    customLogo && `Logo定制：${customLogo}`,
-    customPackaging && `包装定制：${customPackaging}`,
-    packaging && `包装：${packaging}`,
-    moq && `MOQ：${moq} ${unit}`,
-  ]
-    .filter(Boolean)
-    .join("；");
+    size,
+    color,
+    material,
+    gsm,
+    customLogo,
+    customPackaging,
+    packaging,
+    moq,
+    unit,
+  });
 
   return {
     id: record.record_id,
@@ -97,6 +124,7 @@ export function mapFeishuProductRecord(
     shortName,
     nameEn,
     category,
+    sourceDescription,
     description,
     size,
     color,
@@ -121,6 +149,66 @@ export function mapFeishuProductRecord(
       .join(" ")
       .toLowerCase(),
   };
+}
+
+/**
+ * 按「产品ID」把规格级 SKU 记录聚合为主 SKU 选项：
+ * 选择器只展示主 SKU（如 C01），克重、尺寸等规格差异由用户在单据行手动填写。
+ * 组内取值一致的属性保留，存在差异的属性置空（不预填误导性规格）；
+ * 颜色合并为全组选项集合；没有产品ID 的记录保持原样。
+ */
+export function aggregateFeishuCatalogProducts(
+  products: FeishuCatalogProduct[],
+): FeishuCatalogProduct[] {
+  const groups = new Map<string, FeishuCatalogProduct[]>();
+  const order: string[] = [];
+  for (const product of products) {
+    const key = product.productId || `__solo:${product.code}`;
+    if (!groups.has(key)) {
+      groups.set(key, []);
+      order.push(key);
+    }
+    groups.get(key)!.push(product);
+  }
+  return order.map((key) => {
+    const members = groups.get(key)!;
+    const first = members[0];
+    if (!first.productId) return first;
+    const uniform = (get: (p: FeishuCatalogProduct) => string) => {
+      const values = new Set(members.map(get).filter(Boolean));
+      return values.size === 1 ? [...values][0] : "";
+    };
+    const firstNonEmpty = (get: (p: FeishuCatalogProduct) => string) =>
+      members.map(get).find(Boolean) ?? "";
+    const colors = [
+      ...new Set(members.flatMap((p) => parseColorOptions(p.color))),
+    ].join("、");
+    const merged = {
+      sourceDescription: uniform((p) => p.sourceDescription),
+      size: uniform((p) => p.size),
+      color: colors,
+      material: uniform((p) => p.material),
+      gsm: uniform((p) => p.gsm),
+      customLogo: uniform((p) => p.customLogo),
+      customPackaging: uniform((p) => p.customPackaging),
+      packaging: uniform((p) => p.packaging),
+      moq: uniform((p) => p.moq),
+      unit: firstNonEmpty((p) => p.unit) || "PCS",
+    };
+    return {
+      id: first.id,
+      code: first.productId,
+      productId: first.productId,
+      shortName: firstNonEmpty((p) => p.shortName),
+      nameEn: firstNonEmpty((p) => p.nameEn),
+      category: firstNonEmpty((p) => p.category),
+      ...merged,
+      description: buildCatalogDescription(merged),
+      active: true,
+      imageFileToken: members.find((p) => p.imageFileToken)?.imageFileToken,
+      searchText: [...new Set(members.map((p) => p.searchText))].join(" "),
+    };
+  });
 }
 
 export function toProductOption(

@@ -71,8 +71,9 @@ it("creates a Feishu adapter only after tenant ownership validation", async () =
   const adapter = createProductSourceAdapter("tenant-a", "source-feishu", {
     fetch: fetchMock,
   });
+  // 聚合后选择器展示主 SKU（产品ID），sourceRecordId 保留组内代表记录
   expect(await adapter.listProducts("C01")).toMatchObject([
-    { code: "C01-500", sourceId: "source-feishu", sourceRecordId: "rec-1" },
+    { code: "C01", sourceId: "source-feishu", sourceRecordId: "rec-1" },
   ]);
   expect(() =>
     createProductSourceAdapter("tenant-b", "source-feishu", {
