@@ -53,3 +53,19 @@ it("includes the selected product color in PI Excel and PDF", async () => {
  const content=await page.getTextContent();
  expect(content.items.map((item)=>("str" in item?item.str:"")).join(" ")).toContain("Color: Blue");
 });
+
+it("includes manual specs (size/gsm/customization) in PI Excel and PDF", async () => {
+ const specced={...snapshot,lines:[{...snapshot.lines[0],color:"Blue",size:"30X30",gsm:"380",customization:"Embroidered logo"}]};
+ const [excel,pdf]=await Promise.all([renderExcel(specced),renderPdf(specced)]);
+ const workbook=new ExcelJS.Workbook();
+ await workbook.xlsx.load(excel as unknown as ExcelJS.Buffer);
+ const column=workbook.getWorksheet(1)?.getColumn(3).values.join("\n");
+ expect(column).toContain("Size: 30X30 / 380 GSM");
+ expect(column).toContain("Custom: Embroidered logo");
+ const document=await getDocument({data:new Uint8Array(pdf)}).promise;
+ const page=await document.getPage(1);
+ const content=await page.getTextContent();
+ const text=content.items.map((item)=>("str" in item?item.str:"")).join(" ");
+ expect(text).toContain("Size: 30X30 / 380 GSM");
+ expect(text).toContain("Custom: Embroidered logo");
+});

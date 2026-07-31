@@ -28,6 +28,8 @@ export type FeishuCatalogProduct = {
   active: boolean;
   imageFileToken?: string;
   searchText: string;
+  sizeOptions?: string[];
+  gsmOptions?: string[];
 };
 
 export type FeishuProductOption = {
@@ -40,6 +42,8 @@ export type FeishuProductOption = {
   reference_price_minor: null;
   reference_currency: "USD";
   colorOptions: string[];
+  sizeOptions: string[];
+  gsmOptions: string[];
   searchAliases: string[];
 };
 
@@ -203,7 +207,10 @@ export function aggregateFeishuCatalogProducts(
       nameEn: firstNonEmpty((p) => p.nameEn),
       category: firstNonEmpty((p) => p.category),
       ...merged,
-      description: buildCatalogDescription(merged),
+      // 尺寸/克重改由单据行专用字段承载，描述里不再重复。
+      description: buildCatalogDescription({ ...merged, size: "", gsm: "" }),
+      sizeOptions: [...new Set(members.map((p) => p.size).filter(Boolean))],
+      gsmOptions: [...new Set(members.map((p) => p.gsm).filter(Boolean))],
       active: true,
       imageFileToken: members.find((p) => p.imageFileToken)?.imageFileToken,
       searchText: [...new Set(members.map((p) => p.searchText))].join(" "),
@@ -227,5 +234,7 @@ export function toProductOption(
     reference_price_minor: null,
     reference_currency: "USD",
     colorOptions: parseColorOptions(product.color),
+    sizeOptions: product.sizeOptions ?? (product.size ? [product.size] : []),
+    gsmOptions: product.gsmOptions ?? (product.gsm ? [product.gsm] : []),
   };
 }

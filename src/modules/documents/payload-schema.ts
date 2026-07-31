@@ -27,6 +27,9 @@ const line = z.object({
   sourceRecordId: optionalTrimmed,
   sourceName: optionalTrimmed,
   color: optionalTrimmed,
+  size: optionalTrimmed,
+  gsm: optionalTrimmed,
+  customization: optionalTrimmed,
 });
 
 const bank = z.object({

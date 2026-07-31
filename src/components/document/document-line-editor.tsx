@@ -115,6 +115,50 @@ export function DocumentLineEditor({
         />
       </label>
 
+      <div className="line-specs">
+        <label>
+          尺寸
+          <input
+            aria-label={`尺寸${suffix}`}
+            list={`product-sizes-${index}`}
+            value={line.size ?? ""}
+            placeholder="如 30X30"
+            onChange={(event) => onChange({ ...line, size: event.target.value })}
+          />
+          <datalist id={`product-sizes-${index}`}>
+            {(line.sizeOptions ?? []).map((size) => (
+              <option key={size} value={size} />
+            ))}
+          </datalist>
+        </label>
+        <label>
+          克重
+          <input
+            aria-label={`克重${suffix}`}
+            list={`product-gsms-${index}`}
+            value={line.gsm ?? ""}
+            placeholder="如 380"
+            onChange={(event) => onChange({ ...line, gsm: event.target.value })}
+          />
+          <datalist id={`product-gsms-${index}`}>
+            {(line.gsmOptions ?? []).map((gsm) => (
+              <option key={gsm} value={gsm} />
+            ))}
+          </datalist>
+        </label>
+        <label className="line-customization">
+          定制要求
+          <input
+            aria-label={`定制要求${suffix}`}
+            value={line.customization ?? ""}
+            placeholder="如 绣 Logo、彩卡包装"
+            onChange={(event) =>
+              onChange({ ...line, customization: event.target.value })
+            }
+          />
+        </label>
+      </div>
+
       <span className="line-actions">
         <button
           type="button"

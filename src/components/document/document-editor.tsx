@@ -313,6 +313,11 @@ export function DocumentEditor({
       unit: line.unit,
       unitPriceMinor: parseMoney(line.price || "0"),
       ...(line.color?.trim() ? { color: line.color.trim() } : {}),
+      ...(line.size?.trim() ? { size: line.size.trim() } : {}),
+      ...(line.gsm?.trim() ? { gsm: line.gsm.trim() } : {}),
+      ...(line.customization?.trim()
+        ? { customization: line.customization.trim() }
+        : {}),
       ...(line.productImageKey
         ? { productImageKey: line.productImageKey }
         : {}),
